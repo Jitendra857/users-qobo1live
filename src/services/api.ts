@@ -1,7 +1,22 @@
 import axios from 'axios';
 
-export const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || 'https://dev-api.qobo1live.in';
+const resolveBackendUrl = () => {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    }
+    if (host.startsWith('qa-') && host.endsWith('qobo1live.in')) {
+      return 'https://qa-api.qobo1live.in';
+    }
+    if (host.endsWith('qobo1live.in')) {
+      return 'https://api.qobo1live.in';
+    }
+  }
+  return import.meta.env.VITE_BACKEND_URL || 'https://api.qobo1live.in';
+};
+
+export const BACKEND_URL = resolveBackendUrl();
 
 export const api = axios.create({
   baseURL: `${BACKEND_URL}/api/bdm-portal`,
