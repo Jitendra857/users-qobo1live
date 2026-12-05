@@ -7,17 +7,13 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronUp,
-  Eye,
-  Gift,
   Globe2,
-  Headphones,
   LayoutDashboard,
   LogOut,
   Menu,
   Mic,
   Moon,
   Radio,
-  ShieldAlert,
   Sun,
   Tag,
   UserCheck,
@@ -38,12 +34,12 @@ interface MenuItem {
 }
 
 const ROLE_LABELS: Record<PortalRole, string> = {
-  super_admin: 'Super Admin',
+  super_admin: 'Portal Manager',
   country_manager: 'Country Manager (BDM)',
   bd: 'Business Development (BD)',
   agency: 'Agency Panel',
-  cs: 'Customer Support (CS)',
-  monitor: 'Users Monitor',
+  cs: 'Support',
+  monitor: 'Monitor',
 };
 
 export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -57,7 +53,6 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
     'Live Management': true,
     Agencies: false,
     'Business Development': false,
-    'Global Operations': true,
   });
 
   if (!user) return null;
@@ -67,6 +62,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
     return user.role === 'super_admin' || roles.includes(user.role);
   };
 
+  // Matches the exact client video menu + strictly team-scoped Hiring & Withdrawals view
   const menu: MenuItem[] = [
     { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18} /> },
     {
@@ -110,12 +106,6 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
           icon: <Globe2 size={15} />,
           roles: ['super_admin'],
         },
-        {
-          label: 'CS & Monitor Staff',
-          path: '/staff-roles',
-          icon: <ShieldAlert size={15} />,
-          roles: ['super_admin'],
-        },
       ],
     },
     {
@@ -130,39 +120,15 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
       icon: <CalendarDays size={18} />,
     },
     {
-      label: 'Global Operations',
-      icon: <Globe2 size={18} />,
-      children: [
-        {
-          label: '3-Day Free Entry Frame',
-          path: '/free-entry-frame',
-          icon: <Gift size={15} />,
-          roles: ['super_admin'],
-        },
-        {
-          label: 'Users Hiring',
-          path: '/hiring-requests',
-          icon: <UserPlus size={15} />,
-          roles: ['super_admin', 'country_manager', 'bd'],
-        },
-        {
-          label: 'Users Monitor',
-          path: '/users-monitor',
-          icon: <Eye size={15} />,
-          roles: ['super_admin', 'country_manager', 'monitor', 'cs'],
-        },
-        {
-          label: 'Customer Support (CS)',
-          path: '/support-desk',
-          icon: <Headphones size={15} />,
-          roles: ['super_admin', 'cs', 'monitor'],
-        },
-        {
-          label: 'Withdrawals Tracker',
-          path: '/withdrawals',
-          icon: <Wallet size={15} />,
-        },
-      ],
+      label: 'Users Hiring',
+      path: '/hiring-requests',
+      icon: <UserPlus size={18} />,
+      roles: ['super_admin', 'country_manager', 'bd'],
+    },
+    {
+      label: 'Team Withdrawals',
+      path: '/withdrawals',
+      icon: <Wallet size={18} />,
     },
   ];
 
@@ -182,10 +148,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
             <div className="brand-icon">Q1</div>
             <div>
               <span style={{ fontSize: 15.5 }}>BDM Panel</span>
-              <span
-                className="badge badge-indigo"
-                style={{ marginLeft: 8, fontSize: 11 }}
-              >
+              <span className="badge badge-indigo" style={{ marginLeft: 8, fontSize: 11 }}>
                 {ROLE_LABELS[user.role] || user.role}
               </span>
             </div>
@@ -265,7 +228,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
             }}
           >
             <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-secondary)' }}>
-              Global Site Menu
+              Menu
             </span>
             {sidebarOpen && (
               <button className="icon-btn" onClick={() => setSidebarOpen(false)}>

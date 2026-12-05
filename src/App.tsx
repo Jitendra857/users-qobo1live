@@ -14,10 +14,7 @@ import { AgenciesPage } from './pages/AgenciesPage';
 import { MembersPage } from './pages/MembersPage';
 import { AnchorTagsPage } from './pages/AnchorTagsPage';
 import { MonthlyReportsPage } from './pages/MonthlyReportsPage';
-import { FreeEntryFramePage } from './pages/FreeEntryFramePage';
 import { HiringManagementPage } from './pages/HiringManagementPage';
-import { UsersMonitorPage } from './pages/UsersMonitorPage';
-import { SupportDeskPage } from './pages/SupportDeskPage';
 import { WithdrawalsPage } from './pages/WithdrawalsPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -59,15 +56,10 @@ export function App() {
           <Route path="/bd/add" element={<ProtectedRoute><MembersPage roleFilter="bd" mode="add" title="Add Business Development" /></ProtectedRoute>} />
           <Route path="/bd/view" element={<ProtectedRoute><MembersPage roleFilter="bd" mode="view" title="View Business Development" /></ProtectedRoute>} />
           <Route path="/country-managers" element={<ProtectedRoute><MembersPage roleFilter="country_manager" mode="both" title="Country Managers (BDM)" /></ProtectedRoute>} />
-          <Route path="/staff-roles" element={<ProtectedRoute><MembersPage roleFilter="staff" mode="both" title="CS & Users Monitor Staff" /></ProtectedRoute>} />
 
           <Route path="/anchor-tags" element={<ProtectedRoute><AnchorTagsPage /></ProtectedRoute>} />
           <Route path="/monthly-reports" element={<ProtectedRoute><MonthlyReportsPage /></ProtectedRoute>} />
-
-          <Route path="/free-entry-frame" element={<ProtectedRoute><FreeEntryFramePage /></ProtectedRoute>} />
           <Route path="/hiring-requests" element={<ProtectedRoute><HiringManagementPage /></ProtectedRoute>} />
-          <Route path="/users-monitor" element={<ProtectedRoute><UsersMonitorPage /></ProtectedRoute>} />
-          <Route path="/support-desk" element={<ProtectedRoute><SupportDeskPage /></ProtectedRoute>} />
           <Route path="/withdrawals" element={<ProtectedRoute><WithdrawalsPage /></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

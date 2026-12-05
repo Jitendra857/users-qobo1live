@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Check, RefreshCw, Search, X } from 'lucide-react';
+import { RefreshCw, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
-import { useAuth } from '../context/AuthContext';
 
 export const WithdrawalsPage: React.FC = () => {
-  const { user } = useAuth();
   const [status, setStatus] = useState('all');
   const [search, setSearch] = useState('');
   const [items, setItems] = useState<any[]>([]);
@@ -22,7 +20,7 @@ export const WithdrawalsPage: React.FC = () => {
         approved: res.data.data.totalApprovedAmount || 0,
       });
     } catch {
-      toast.error('Failed to load withdrawals');
+      toast.error('Failed to load team withdrawals');
     } finally {
       setLoading(false);
     }
@@ -32,31 +30,12 @@ export const WithdrawalsPage: React.FC = () => {
     load();
   }, [status]);
 
-  const handleProcess = async (id: string, nextStatus: 'approved' | 'rejected') => {
-    try {
-      await api.post(`/withdrawals/${id}/process`, { status: nextStatus });
-      toast.success(`Withdrawal ${nextStatus}`);
-      load();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Action failed');
-    }
-  };
-
-  const formatBank = (bankDetails: any) => {
-    if (!bankDetails) return '-';
-    if (typeof bankDetails === 'string') return bankDetails;
-    return Object.entries(bankDetails)
-      .slice(0, 3)
-      .map(([k, v]) => `${k}: ${v}`)
-      .join(' | ');
-  };
-
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Withdrawals Tracker (Who Is Withdrawing)</h1>
-          <p className="page-subtitle">Live visibility of users/hosts requesting withdrawals with Agency &amp; BD chain</p>
+          <h1 className="page-title">Team Withdrawals Tracker</h1>
+          <p className="page-subtitle">Read-only view of hosts/users in your team making withdrawals</p>
         </div>
         <button className="btn btn-outline" onClick={load}>
           <RefreshCw size={15} /> Refresh
@@ -66,13 +45,13 @@ export const WithdrawalsPage: React.FC = () => {
       <div className="stat-grid" style={{ marginBottom: 16 }}>
         <div className="pastel-card pastel-amber">
           <div>
-            <div className="pastel-label">Total Pending Withdrawal</div>
+            <div className="pastel-label">Team Pending Withdrawal</div>
             <div className="pastel-value">{totals.pending}</div>
           </div>
         </div>
         <div className="pastel-card pastel-mint">
           <div>
-            <div className="pastel-label">Total Approved Withdrawal</div>
+            <div className="pastel-label">Team Approved Withdrawal</div>
             <div className="pastel-value">{totals.approved}</div>
           </div>
         </div>
@@ -108,17 +87,15 @@ export const WithdrawalsPage: React.FC = () => {
               <th>Agency</th>
               <th>BD Name</th>
               <th>Amount</th>
-              <th>Bank / Payout Info</th>
               <th>Status</th>
               <th>Date</th>
-              {user?.role === 'super_admin' && <th>Action</th>}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={11} style={{ textAlign: 'center', padding: 24 }}>Loading...</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 24 }}>Loading...</td></tr>
             ) : items.length === 0 ? (
-              <tr><td colSpan={11} style={{ textAlign: 'center', padding: 24, color: 'var(--text-secondary)' }}>No withdrawal requests found</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 24, color: 'var(--text-secondary)' }}>No withdrawal requests found</td></tr>
             ) : (
               items.map((w, idx) => (
                 <tr key={w.id}>
@@ -129,7 +106,6 @@ export const WithdrawalsPage: React.FC = () => {
                   <td>{w.agencyName} ({w.agencyCode})</td>
                   <td>{w.bdName}</td>
                   <td style={{ fontWeight: 700 }}>{w.amount}</td>
-                  <td style={{ maxWidth: 240, whiteSpace: 'normal', fontSize: 12.5 }}>{formatBank(w.bankDetails)}</td>
                   <td>
                     <span
                       className={`badge ${
@@ -140,22 +116,6 @@ export const WithdrawalsPage: React.FC = () => {
                     </span>
                   </td>
                   <td>{new Date(w.createdAt).toLocaleString()}</td>
-                  {user?.role === 'super_admin' && (
-                    <td>
-                      {w.status === 'pending' ? (
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <button className="btn btn-success btn-sm" onClick={() => handleProcess(w.id, 'approved')}>
-                            <Check size={13} />
-                          </button>
-                          <button className="btn btn-danger btn-sm" onClick={() => handleProcess(w.id, 'rejected')}>
-                            <X size={13} />
-                          </button>
-                        </div>
-                      ) : (
-                        <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Done</span>
-                      )}
-                    </td>
-                  )}
                 </tr>
               ))
             )}

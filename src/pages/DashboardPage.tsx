@@ -7,7 +7,6 @@ import {
   Landmark,
   Mic,
   RefreshCw,
-  UserCheck,
   UserPlus,
   Users,
   Video,
@@ -15,8 +14,10 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export const DashboardPage: React.FC = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -78,35 +79,32 @@ export const DashboardPage: React.FC = () => {
       value: stats?.totalBusinessDevelopment ?? 0,
       tone: 'pastel-amber',
       icon: <Users size={20} />,
-      to: '/bd/view',
+      to: user?.role === 'super_admin' || user?.role === 'country_manager' ? '/bd/view' : '/dashboard',
     },
     {
       label: 'Total Agencies',
       value: stats?.totalAgencies ?? 0,
       tone: 'pastel-mint',
       icon: <Building2 size={20} />,
-      to: '/agencies/view',
+      to: user?.role === 'agency' ? '/dashboard' : '/agencies/view',
     },
+    ...(user?.role === 'super_admin'
+      ? [
+          {
+            label: 'Country Managers (BDM)',
+            value: stats?.totalCountryManagers ?? 0,
+            tone: 'pastel-sky',
+            icon: <Globe2 size={20} />,
+            to: '/country-managers',
+          },
+        ]
+      : []),
     {
-      label: 'Country Managers (BDM)',
-      value: stats?.totalCountryManagers ?? 0,
-      tone: 'pastel-sky',
-      icon: <Globe2 size={20} />,
-      to: '/country-managers',
-    },
-    {
-      label: 'Pending Withdrawals',
+      label: 'Team Pending Withdrawals',
       value: stats?.pendingWithdrawals ?? 0,
       tone: 'pastel-rose',
       icon: <Wallet size={20} />,
       to: '/withdrawals',
-    },
-    {
-      label: 'Pending Hiring Requests',
-      value: stats?.pendingHiring ?? 0,
-      tone: 'pastel-peach',
-      icon: <UserCheck size={20} />,
-      to: '/hiring-requests',
     },
   ];
 
