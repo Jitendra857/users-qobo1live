@@ -27,6 +27,18 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
   });
   const [docFront, setDocFront] = useState<File | null>(null);
   const [docBack, setDocBack] = useState<File | null>(null);
+  const [frontPreview, setFrontPreview] = useState<string>('');
+  const [backPreview, setBackPreview] = useState<string>('');
+
+  const handleFileSelect = (side: 'front' | 'back', file: File | null) => {
+    if (side === 'front') {
+      setDocFront(file);
+      setFrontPreview(file ? URL.createObjectURL(file) : '');
+    } else {
+      setDocBack(file);
+      setBackPreview(file ? URL.createObjectURL(file) : '');
+    }
+  };
 
   const loadAgencies = async () => {
     setLoading(true);
@@ -88,6 +100,7 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
         </div>
 
         <form className="card" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="section-heading">1. Agency &amp; Hierarchy Information</div>
           <div className="form-grid">
             {(user?.role === 'super_admin' || user?.role === 'country_manager') && (
               <div className="field-group">
@@ -134,22 +147,32 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
             </div>
           </div>
 
+          <div className="section-heading">1. Agency &amp; Hierarchy Information</div>
+          <div className="section-heading">2. KYC Verification Documents</div>
           <div className="form-grid">
             <label className="dropzone">
-              <Upload size={22} />
+              {frontPreview ? (
+                <img src={frontPreview} alt="Document Front" style={{ maxHeight: 110, borderRadius: 8, objectFit: 'cover' }} />
+              ) : (
+                <Upload size={22} />
+              )}
               <div style={{ fontWeight: 600, fontSize: 13.5 }}>Document Front *</div>
               <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                 {docFront ? docFront.name : 'Click to select front ID image'}
               </div>
-              <input type="file" accept="image/*" hidden onChange={(e) => setDocFront(e.target.files?.[0] || null)} />
+              <input type="file" accept="image/*" hidden onChange={(e) => handleFileSelect('front', e.target.files?.[0] || null)} />
             </label>
             <label className="dropzone">
-              <Upload size={22} />
+              {backPreview ? (
+                <img src={backPreview} alt="Document Back" style={{ maxHeight: 110, borderRadius: 8, objectFit: 'cover' }} />
+              ) : (
+                <Upload size={22} />
+              )}
               <div style={{ fontWeight: 600, fontSize: 13.5 }}>Document Back *</div>
               <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                 {docBack ? docBack.name : 'Click to select back ID image'}
               </div>
-              <input type="file" accept="image/*" hidden onChange={(e) => setDocBack(e.target.files?.[0] || null)} />
+              <input type="file" accept="image/*" hidden onChange={(e) => handleFileSelect('back', e.target.files?.[0] || null)} />
             </label>
           </div>
 

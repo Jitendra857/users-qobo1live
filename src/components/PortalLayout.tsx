@@ -288,6 +288,17 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
               </div>
             );
           })}
+
+          <div className="sidebar-scope-card">
+            <div style={{ fontWeight: 700, color: 'var(--accent)', marginBottom: 2 }}>
+              {ROLE_LABELS[user.role] || user.role}
+            </div>
+            <div style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+              {user.role === 'super_admin'
+                ? 'Manage Country Managers, BDs & Agencies'
+                : 'Isolated View • Only your team data is visible'}
+            </div>
+          </div>
         </aside>
 
         <main className="portal-main">{children}</main>

@@ -3,6 +3,13 @@ import { Search, Tag, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
 
+const PRESET_TAGS = [
+  { name: 'Official Anchor', color: '#4f46e5' },
+  { name: 'VIP Host', color: '#db2777' },
+  { name: 'Rising Star', color: '#d97706' },
+  { name: 'Top Earner', color: '#059669' },
+];
+
 export const AnchorTagsPage: React.FC = () => {
   const [userQuery, setUserQuery] = useState('');
   const [foundUsers, setFoundUsers] = useState<any[]>([]);
@@ -36,6 +43,7 @@ export const AnchorTagsPage: React.FC = () => {
       const list = res.data.data || [];
       setFoundUsers(list);
       if (list.length > 0) setSelectedUserId(list[0].id);
+      if (list.length === 0) toast('No host in your team matched this query');
     } catch {
       toast.error('User search failed');
     }
@@ -44,12 +52,12 @@ export const AnchorTagsPage: React.FC = () => {
   const assignTag = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUserId) {
-      toast.error('Please search and select a user first');
+      toast.error('Please search and select a host from your team first');
       return;
     }
     try {
       await api.post('/anchor-tags', { userId: selectedUserId, tagName, tagColor, notes });
-      toast.success('Tag assigned to user!');
+      toast.success('Tag assigned to host!');
       setNotes('');
       loadTags();
     } catch (err: any) {
@@ -72,28 +80,49 @@ export const AnchorTagsPage: React.FC = () => {
       <div className="page-header">
         <div>
           <h1 className="page-title">Anchor Tags — Assign User</h1>
-          <p className="page-subtitle">Assign official anchor badges/tags to hosts and users</p>
+          <p className="page-subtitle">Assign official anchor badges/tags to hosts inside your team</p>
         </div>
       </div>
 
       <form className="card" onSubmit={assignTag} style={{ marginBottom: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="section-heading">1. Find Host in Your Team</div>
         <div style={{ display: 'flex', gap: 10 }}>
           <input
             className="input"
-            placeholder="Search user by Name, ID (idc...), Phone or Email..."
+            placeholder="Search your team host by Name or ID (idc...)..."
             value={userQuery}
             onChange={(e) => setUserQuery(e.target.value)}
           />
           <button type="button" className="btn btn-outline" onClick={searchUsers}>
-            <Search size={15} /> Find User
+            <Search size={15} /> Find Host
           </button>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Quick Presets:</span>
+          {PRESET_TAGS.map((p) => (
+            <button
+              key={p.name}
+              type="button"
+              className="preset-chip"
+              onClick={() => {
+                setTagName(p.name);
+                setTagColor(p.color);
+              }}
+            >
+              {p.name}
+            </button>
+          ))}
+          <span className="badge" style={{ background: tagColor, color: '#fff', marginLeft: 'auto' }}>
+            Preview: {tagName || 'Tag'}
+          </span>
         </div>
 
         <div className="form-grid">
           <div className="field-group">
-            <label className="field-label">Select User *</label>
+            <label className="field-label">Select Host *</label>
             <select className="select" value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} required>
-              <option value="">-- Search user above --</option>
+              <option value="">-- Search host above --</option>
               {foundUsers.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name || 'Unnamed'} ({u.id}) — {u.country || 'Global'}
@@ -127,7 +156,7 @@ export const AnchorTagsPage: React.FC = () => {
           <thead>
             <tr>
               <th>Sr</th>
-              <th>User</th>
+              <th>Host</th>
               <th>Magic ID</th>
               <th>Country</th>
               <th>Tag</th>
@@ -145,8 +174,13 @@ export const AnchorTagsPage: React.FC = () => {
               tags.map((t, idx) => (
                 <tr key={t.id}>
                   <td>{idx + 1}</td>
-                  <td style={{ fontWeight: 600 }}>{t.userName}</td>
-                  <td>{t.magicId}</td>
+                  <td>
+                    <div className="avatar-chip">
+                      <span className="avatar-dot">{(t.userName || 'U').slice(0, 1).toUpperCase()}</span>
+                      <span>{t.userName}</span>
+                    </div>
+                  </td>
+                  <td><span className="id-chip">{t.magicId}</span></td>
                   <td>{t.country}</td>
                   <td>
                     <span className="badge" style={{ background: t.tagColor, color: '#fff' }}>{t.tagName}</span>

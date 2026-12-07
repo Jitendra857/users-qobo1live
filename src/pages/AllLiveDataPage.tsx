@@ -196,16 +196,21 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
                 <tr key={r.hostId}>
                   <td>{r.sr}</td>
                   <td>{new Date(r.joinDate).toLocaleDateString('en-GB')}</td>
-                  <td style={{ fontWeight: 600 }}>{r.magicId}</td>
-                  <td>{r.name}</td>
+                  <td><span className="id-chip">{r.magicId}</span></td>
+                  <td>
+                    <div className="avatar-chip">
+                      <span className="avatar-dot">{(r.name || 'H').slice(0, 1).toUpperCase()}</span>
+                      <span>{r.name}</span>
+                    </div>
+                  </td>
                   <td>{r.country}</td>
                   <td>{r.agencyName}</td>
-                  <td>{r.agencyCode}</td>
+                  <td><span className="id-chip">{r.agencyCode}</span></td>
                   <td>{r.bdName}</td>
                   <td>{r.bdmName}</td>
-                  <td style={{ fontFamily: 'monospace' }}>{r.timeFormatted}</td>
+                  <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{r.timeFormatted}</td>
                   <td>{r.days}</td>
-                  <td style={{ fontWeight: 700 }}>{r.beans}</td>
+                  <td style={{ fontWeight: 800, color: 'var(--accent)' }}>{r.beans}</td>
                 </tr>
               ))
             )}
