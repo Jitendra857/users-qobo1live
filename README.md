@@ -11,7 +11,7 @@ All database additions are isolated in `scripts/`:
 ### Run via Node (Recommended)
 ```bash
 cd bdmpanel.qobo1live.in
-node scripts/apply-db-updates.js
+node scripts/apply-db-updates.cjs
 ```
 *(Or execute `scripts/01_bdm_portal_schema.sql` and `scripts/02_seed_bdm_defaults.sql` directly in pgAdmin / psql.)*
 
