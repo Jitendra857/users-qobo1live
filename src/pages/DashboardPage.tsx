@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Activity,
   Building2,
+  CalendarDays,
   Clock,
   Globe2,
   Landmark,
   Mic,
   RefreshCw,
+  Sparkles,
   UserPlus,
   Users,
   Video,
@@ -43,49 +46,49 @@ export const DashboardPage: React.FC = () => {
       label: 'Pending Broadcaster',
       value: stats?.pendingBroadcasters ?? 0,
       tone: 'pastel-peach',
-      icon: <Landmark size={20} />,
+      icon: <Landmark size={21} />,
       to: '/broadcasts',
     },
     {
       label: 'Approved Broadcaster',
       value: stats?.approvedBroadcasters ?? 0,
       tone: 'pastel-mint',
-      icon: <Clock size={20} />,
+      icon: <Clock size={21} />,
       to: '/broadcasts',
     },
     {
       label: 'Rejected Broadcaster',
       value: stats?.rejectedBroadcasters ?? 0,
       tone: 'pastel-rose',
-      icon: <UserPlus size={20} />,
+      icon: <UserPlus size={21} />,
       to: '/broadcasts',
     },
     {
       label: 'Audio Live',
       value: `${stats?.audioLiveHours ?? 0} Hours`,
       tone: 'pastel-lavender',
-      icon: <Mic size={20} />,
+      icon: <Mic size={21} />,
       to: '/live/audio-data',
     },
     {
       label: 'Video Live',
       value: `${stats?.videoLiveHours ?? 0} Hours`,
       tone: 'pastel-sky',
-      icon: <Video size={20} />,
+      icon: <Video size={21} />,
       to: '/live/video-data',
     },
     {
       label: 'Total Business Development',
       value: stats?.totalBusinessDevelopment ?? 0,
       tone: 'pastel-amber',
-      icon: <Users size={20} />,
+      icon: <Users size={21} />,
       to: user?.role === 'super_admin' || user?.role === 'country_manager' ? '/bd/view' : '/dashboard',
     },
     {
       label: 'Total Agencies',
       value: stats?.totalAgencies ?? 0,
       tone: 'pastel-mint',
-      icon: <Building2 size={20} />,
+      icon: <Building2 size={21} />,
       to: user?.role === 'agency' ? '/dashboard' : '/agencies/view',
     },
     ...(user?.role === 'super_admin'
@@ -94,7 +97,7 @@ export const DashboardPage: React.FC = () => {
             label: 'Country Managers (BDM)',
             value: stats?.totalCountryManagers ?? 0,
             tone: 'pastel-sky',
-            icon: <Globe2 size={20} />,
+            icon: <Globe2 size={21} />,
             to: '/country-managers',
           },
         ]
@@ -103,21 +106,37 @@ export const DashboardPage: React.FC = () => {
       label: 'Team Pending Withdrawals',
       value: stats?.pendingWithdrawals ?? 0,
       tone: 'pastel-rose',
-      icon: <Wallet size={20} />,
+      icon: <Wallet size={21} />,
       to: '/withdrawals',
     },
   ];
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Dashboard</h1>
-          <p className="page-subtitle">Overview of broadcasters, live hours, hierarchy &amp; withdrawals</p>
+      <div className="hero-banner">
+        <div style={{ zIndex: 1 }}>
+          <div className="hero-pill">
+            <Sparkles size={13} /> Qobo1live Partner Portal
+          </div>
+          <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>
+            Welcome back, {user?.fullName || 'Partner'}
+          </h1>
+          <p style={{ fontSize: 13.5, opacity: 0.9, marginTop: 4 }}>
+            Track your broadcasters, live hours, agency performance &amp; team withdrawals in real time.
+          </p>
         </div>
-        <button className="btn btn-outline" onClick={loadStats} disabled={loading}>
-          <RefreshCw size={15} /> Refresh
-        </button>
+
+        <div className="hero-actions">
+          <button className="btn btn-glass btn-sm" onClick={() => navigate('/live/all-data')}>
+            <Activity size={14} /> All Live Data
+          </button>
+          <button className="btn btn-glass btn-sm" onClick={() => navigate('/monthly-reports')}>
+            <CalendarDays size={14} /> Monthly Reports
+          </button>
+          <button className="btn btn-glass btn-sm" onClick={loadStats} disabled={loading}>
+            <RefreshCw size={14} /> Refresh
+          </button>
+        </div>
       </div>
 
       <div className="stat-grid">
@@ -127,7 +146,7 @@ export const DashboardPage: React.FC = () => {
               <div className="pastel-label">{c.label}</div>
               <div className="pastel-value">{loading ? '...' : c.value}</div>
             </div>
-            <div>{c.icon}</div>
+            <div className="pastel-icon-pill">{c.icon}</div>
           </div>
         ))}
       </div>
