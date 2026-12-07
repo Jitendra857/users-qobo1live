@@ -56,7 +56,7 @@ async function main() {
         ORDER BY tablename;
     `);
 
-    const backupDir = path.resolve(__dirname, '../backups');
+    const backupDir = process.env.BACKUP_DIR || path.resolve(__dirname, '../../..', 'Qobo1Live-Database-Backup');
     fs.mkdirSync(backupDir, { recursive: true });
 
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
