@@ -11,7 +11,9 @@ function escapeSqlLiteral(val) {
     if (typeof val === 'number' || typeof val === 'bigint') return String(val);
     if (typeof val === 'boolean') return val ? 'TRUE' : 'FALSE';
     if (val instanceof Date) return `'${val.toISOString()}'`;
+    if (Buffer.isBuffer(val)) return `'\\x${val.toString('hex')}'::bytea`;
     if (Array.isArray(val)) {
+        if (val.length === 0) return 'ARRAY[]::text[]';
         const items = val.map((v) =>
             v === null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`
         );
