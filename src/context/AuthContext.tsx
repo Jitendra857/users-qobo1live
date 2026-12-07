@@ -11,7 +11,7 @@ export type PortalRole =
 
 export interface PortalUser {
   id: string;
-  source: 'admin' | 'bdm_member';
+  source: 'admin' | 'bdm_member' | 'agency_owner';
   role: PortalRole;
   username: string;
   fullName: string;
