@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, RotateCcw, Search } from 'lucide-react';
+import { Clock, Coins, Download, RotateCcw, Search, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
 
@@ -96,6 +96,8 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
   };
 
   const totalPages = Math.max(1, Math.ceil(total / 10));
+  const pageBeans = items.reduce((s, r) => s + (Number(r.beans) || 0), 0);
+  const pageHours = Math.round((items.reduce((s, r) => s + (Number(r.durationSeconds) || 0), 0) / 3600) * 10) / 10;
 
   return (
     <div>
@@ -103,6 +105,39 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
         <div>
           <h1 className="page-title">{title}</h1>
           <p className="page-subtitle">Host performance, agency, BD, BDM &amp; beans report</p>
+        </div>
+        <button className="btn btn-outline btn-sm" onClick={exportCsv} disabled={items.length === 0}>
+          <Download size={14} /> Export CSV
+        </button>
+      </div>
+
+      <div className="listing-kpi-strip">
+        <div className="listing-kpi-card">
+          <div>
+            <div className="listing-kpi-label">Total Hosts</div>
+            <div className="listing-kpi-val">{total}</div>
+          </div>
+          <div className="pastel-icon-pill" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+            <Users size={18} />
+          </div>
+        </div>
+        <div className="listing-kpi-card">
+          <div>
+            <div className="listing-kpi-label">Page Live Hours</div>
+            <div className="listing-kpi-val">{pageHours} hrs</div>
+          </div>
+          <div className="pastel-icon-pill" style={{ background: '#e0f2fe', color: '#0369a1' }}>
+            <Clock size={18} />
+          </div>
+        </div>
+        <div className="listing-kpi-card">
+          <div>
+            <div className="listing-kpi-label">Page Total Beans</div>
+            <div className="listing-kpi-val" style={{ color: 'var(--accent)' }}>{pageBeans.toLocaleString()}</div>
+          </div>
+          <div className="pastel-icon-pill" style={{ background: '#fef3c7', color: '#b45309' }}>
+            <Coins size={18} />
+          </div>
         </div>
       </div>
 
@@ -162,9 +197,6 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
           <button className="btn btn-outline" onClick={handleReset}>
             <RotateCcw size={15} /> Reset
           </button>
-          <button className="btn btn-outline" onClick={exportCsv}>
-            <Download size={15} /> Export
-          </button>
         </div>
       </div>
 
@@ -172,45 +204,54 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
         <table>
           <thead>
             <tr>
-              <th>Sr</th>
-              <th>Join Date</th>
-              <th>Magic ID</th>
-              <th>Name</th>
+              <th>#</th>
+              <th>Host</th>
               <th>Country</th>
-              <th>Agency Name</th>
-              <th>Agency Code</th>
-              <th>BD Name</th>
-              <th>BDM Name</th>
-              <th>Time (HH:MM:SS)</th>
+              <th>Agency</th>
+              <th>BD / BDM</th>
+              <th>Join Date</th>
+              <th>Live Time</th>
               <th>Days</th>
               <th>Beans</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={12} style={{ textAlign: 'center', padding: 24 }}>Loading...</td></tr>
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 28 }}>Loading...</td></tr>
             ) : items.length === 0 ? (
-              <tr><td colSpan={12} style={{ textAlign: 'center', padding: 24, color: 'var(--text-secondary)' }}>No live records found</td></tr>
+              <tr>
+                <td colSpan={9} style={{ textAlign: 'center', padding: 32, color: 'var(--text-secondary)' }}>
+                  No agency/team live records found for your account
+                </td>
+              </tr>
             ) : (
               items.map((r) => (
                 <tr key={r.hostId}>
                   <td>{r.sr}</td>
-                  <td>{new Date(r.joinDate).toLocaleDateString('en-GB')}</td>
-                  <td><span className="id-chip">{r.magicId}</span></td>
                   <td>
                     <div className="avatar-chip">
                       <span className="avatar-dot">{(r.name || 'H').slice(0, 1).toUpperCase()}</span>
-                      <span>{r.name}</span>
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{r.name}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+                          {r.magicId}
+                        </div>
+                      </div>
                     </div>
                   </td>
                   <td>{r.country}</td>
-                  <td>{r.agencyName}</td>
-                  <td><span className="id-chip">{r.agencyCode}</span></td>
-                  <td>{r.bdName}</td>
-                  <td>{r.bdmName}</td>
-                  <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{r.timeFormatted}</td>
-                  <td>{r.days}</td>
-                  <td style={{ fontWeight: 800, color: 'var(--accent)' }}>{r.beans}</td>
+                  <td>
+                    <div style={{ fontWeight: 600 }}>{r.agencyName}</div>
+                    <span className="id-chip" style={{ marginTop: 2 }}>{r.agencyCode}</span>
+                  </td>
+                  <td>
+                    <div style={{ fontSize: 12.5 }}>BD: <strong>{r.bdName}</strong></div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>BDM: {r.bdmName}</div>
+                  </td>
+                  <td>{new Date(r.joinDate).toLocaleDateString('en-GB')}</td>
+                  <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.timeFormatted}</td>
+                  <td><span className="badge badge-indigo">{r.days}d</span></td>
+                  <td style={{ fontWeight: 800, color: 'var(--accent)' }}>{r.beans.toLocaleString()}</td>
                 </tr>
               ))
             )}
@@ -218,11 +259,11 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
         </table>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, fontSize: 13 }}>
+      <div className="pagination-bar">
         <span style={{ color: 'var(--text-secondary)' }}>
-          Showing {items.length} of {total}
+          Showing <strong>{items.length}</strong> of <strong>{total}</strong> records
         </span>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
             className="btn btn-outline btn-sm"
             disabled={page <= 1}
@@ -234,7 +275,7 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
           >
             Prev
           </button>
-          <span style={{ padding: '6px 8px' }}>Page {page} / {totalPages}</span>
+          <span style={{ padding: '4px 10px', fontWeight: 600 }}>Page {page} / {totalPages}</span>
           <button
             className="btn btn-outline btn-sm"
             disabled={page >= totalPages}

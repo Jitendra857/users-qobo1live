@@ -87,8 +87,13 @@ export const BroadcastManagementPage: React.FC = () => {
               items.map((item, idx) => (
                 <tr key={item.id}>
                   <td>{idx + 1}</td>
-                  <td style={{ fontWeight: 600 }}>{item.hostName}</td>
-                  <td>{item.agencyCode}</td>
+                  <td>
+                    <div className="avatar-chip">
+                      <span className="avatar-dot">{(item.hostName || 'H').slice(0, 1).toUpperCase()}</span>
+                      <span>{item.hostName}</span>
+                    </div>
+                  </td>
+                  <td><span className="id-chip">{item.agencyCode}</span></td>
                   <td>{item.agencyName}</td>
                   <td>{item.bdName}</td>
                   <td>{item.whatsapp || '-'}</td>

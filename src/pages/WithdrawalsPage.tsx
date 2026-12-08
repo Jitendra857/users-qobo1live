@@ -100,12 +100,17 @@ export const WithdrawalsPage: React.FC = () => {
               items.map((w, idx) => (
                 <tr key={w.id}>
                   <td>{idx + 1}</td>
-                  <td style={{ fontWeight: 700 }}>{w.userName}</td>
-                  <td>{w.magicId}</td>
+                  <td>
+                    <div className="avatar-chip">
+                      <span className="avatar-dot">{(w.userName || 'U').slice(0, 1).toUpperCase()}</span>
+                      <span>{w.userName}</span>
+                    </div>
+                  </td>
+                  <td><span className="id-chip">{w.magicId}</span></td>
                   <td>{w.country}</td>
-                  <td>{w.agencyName} ({w.agencyCode})</td>
+                  <td>{w.agencyName} <span className="id-chip">{w.agencyCode}</span></td>
                   <td>{w.bdName}</td>
-                  <td style={{ fontWeight: 700 }}>{w.amount}</td>
+                  <td style={{ fontWeight: 800, color: 'var(--accent)' }}>{w.amount}</td>
                   <td>
                     <span
                       className={`badge ${

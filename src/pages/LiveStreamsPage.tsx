@@ -111,14 +111,19 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
                 <tr key={item.id}>
                   <td>{idx + 1}</td>
                   <td style={{ fontWeight: 600 }}>{item.title || '-'}</td>
-                  <td>{item.host?.name || '-'}</td>
+                  <td>
+                    <div className="avatar-chip">
+                      <span className="avatar-dot">{(item.host?.name || 'H').slice(0, 1).toUpperCase()}</span>
+                      <span>{item.host?.name || '-'}</span>
+                    </div>
+                  </td>
                   <td>{item.host?.country || item.country || '-'}</td>
-                  <td>{item.agencyName} ({item.agencyCode})</td>
+                  <td>{item.agencyName} <span className="id-chip">{item.agencyCode}</span></td>
                   <td>{item.bdName}</td>
                   <td>{type === 'video' ? item.viewerCount : `${item.seatConfig || 8} Seats`}</td>
                   <td>
                     <span className={`badge ${status === 'live' ? 'badge-green' : 'badge-amber'}`}>
-                      {status === 'live' ? 'Live' : 'Ended'}
+                      {status === 'live' ? '● Live' : 'Ended'}
                     </span>
                   </td>
                   {type === 'audio' && status === 'live' && (

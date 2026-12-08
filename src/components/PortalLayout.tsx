@@ -47,7 +47,8 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
     'Live Management': true,
@@ -56,6 +57,14 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   if (!user) return null;
+
+  const toggleSidebar = () => {
+    if (window.innerWidth <= 960) {
+      setMobileOpen((v) => !v);
+    } else {
+      setDesktopCollapsed((v) => !v);
+    }
+  };
 
   const canSee = (roles?: PortalRole[]) => {
     if (!roles || roles.length === 0) return true;
@@ -134,14 +143,20 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
   const handleNav = (path: string) => {
     navigate(path);
-    setSidebarOpen(false);
+    setMobileOpen(false);
   };
 
   return (
     <div className="portal-shell">
       <header className="portal-topbar">
         <div className="topbar-left">
-          <button className="icon-btn" onClick={() => setSidebarOpen((v) => !v)} title="Menu">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleSidebar}
+            title="Toggle Menu"
+            aria-label="Toggle Menu"
+          >
             <Menu size={18} />
           </button>
           <div className="brand-badge">
@@ -213,10 +228,10 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
         </div>
       </header>
 
-      <div className={`sidebar-backdrop ${sidebarOpen ? 'open' : ''}`} onClick={() => setSidebarOpen(false)} />
+      <div className={`sidebar-backdrop ${mobileOpen ? 'open' : ''}`} onClick={() => setMobileOpen(false)} />
 
       <div className="portal-body">
-        <aside className={`portal-sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <aside className={`portal-sidebar ${mobileOpen ? 'open' : ''} ${desktopCollapsed ? 'collapsed' : ''}`}>
           <div
             style={{
               display: 'flex',
@@ -227,11 +242,11 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
               marginBottom: 8,
             }}
           >
-            <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-secondary)' }}>
-              Menu
+            <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-secondary)' }}>
+              Navigation
             </span>
-            {sidebarOpen && (
-              <button className="icon-btn" onClick={() => setSidebarOpen(false)}>
+            {mobileOpen && (
+              <button type="button" className="icon-btn" onClick={() => setMobileOpen(false)}>
                 <X size={16} />
               </button>
             )}
