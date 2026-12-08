@@ -3,17 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import {
   Activity,
   Building2,
-  CalendarDays,
   Clock,
-  Globe2,
-  Landmark,
   Mic,
+  Radio,
   RefreshCw,
+  Shield,
   Sparkles,
+  UserCheck,
   UserPlus,
   Users,
   Video,
-  Wallet,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
@@ -42,73 +41,70 @@ export const DashboardPage: React.FC = () => {
   }, []);
 
   const cards = [
-    {
-      label: 'Pending Broadcaster',
-      value: stats?.pendingBroadcasters ?? 0,
-      tone: 'pastel-peach',
-      icon: <Landmark size={21} />,
-      to: '/broadcasts',
-    },
-    {
-      label: 'Approved Broadcaster',
-      value: stats?.approvedBroadcasters ?? 0,
-      tone: 'pastel-mint',
-      icon: <Clock size={21} />,
-      to: '/broadcasts',
-    },
-    {
-      label: 'Rejected Broadcaster',
-      value: stats?.rejectedBroadcasters ?? 0,
-      tone: 'pastel-rose',
-      icon: <UserPlus size={21} />,
-      to: '/broadcasts',
-    },
-    {
-      label: 'Audio Live',
-      value: `${stats?.audioLiveHours ?? 0} Hours`,
-      tone: 'pastel-lavender',
-      icon: <Mic size={21} />,
-      to: '/live/audio-data',
-    },
-    {
-      label: 'Video Live',
-      value: `${stats?.videoLiveHours ?? 0} Hours`,
-      tone: 'pastel-sky',
-      icon: <Video size={21} />,
-      to: '/live/video-data',
-    },
-    {
-      label: 'Total Business Development',
-      value: stats?.totalBusinessDevelopment ?? 0,
-      tone: 'pastel-amber',
-      icon: <Users size={21} />,
-      to: user?.role === 'super_admin' || user?.role === 'country_manager' ? '/bd/view' : '/dashboard',
-    },
-    {
-      label: 'Total Agencies',
-      value: stats?.totalAgencies ?? 0,
-      tone: 'pastel-mint',
-      icon: <Building2 size={21} />,
-      to: user?.role === 'agency' ? '/dashboard' : '/agencies/view',
-    },
-    ...(user?.role === 'super_admin'
+    ...(user?.role !== 'agency'
       ? [
           {
-            label: 'Country Managers (BDM)',
-            value: stats?.totalCountryManagers ?? 0,
-            tone: 'pastel-sky',
-            icon: <Globe2 size={21} />,
-            to: '/country-managers',
+            label: user?.role === 'super_admin' ? 'My Agencies' : 'Total Agencies',
+            value: stats?.totalAgencies ?? 0,
+            tone: 'pastel-mint',
+            icon: <Building2 size={21} />,
+            to: '/agencies/view',
           },
         ]
       : []),
     {
-      label: 'Team Pending Withdrawals',
-      value: stats?.pendingWithdrawals ?? 0,
-      tone: 'pastel-rose',
-      icon: <Wallet size={21} />,
-      to: '/withdrawals',
+      label: 'Total Hosts',
+      value: stats?.totalHosts ?? 0,
+      tone: 'pastel-sky',
+      icon: <Users size={21} />,
+      to: '/hosts/view',
     },
+    {
+      label: 'Pending Hosts',
+      value: stats?.pendingHosts ?? 0,
+      tone: 'pastel-peach',
+      icon: <Clock size={21} />,
+      to: '/hosts/view',
+    },
+    {
+      label: 'Approved Hosts',
+      value: stats?.approvedHosts ?? 0,
+      tone: 'pastel-mint',
+      icon: <UserCheck size={21} />,
+      to: '/hosts/view',
+    },
+    {
+      label: 'Live Now',
+      value: stats?.activeLiveNow ?? 0,
+      tone: 'pastel-rose',
+      icon: <Radio size={21} />,
+      to: '/live/now',
+    },
+    {
+      label: 'Video Live Hours',
+      value: `${stats?.videoLiveHours ?? 0} hrs`,
+      tone: 'pastel-sky',
+      icon: <Video size={21} />,
+      to: '/live/data',
+    },
+    {
+      label: 'Audio Live Hours',
+      value: `${stats?.audioLiveHours ?? 0} hrs`,
+      tone: 'pastel-lavender',
+      icon: <Mic size={21} />,
+      to: '/live/data',
+    },
+    ...(user?.role === 'admin'
+      ? [
+          {
+            label: 'Super Admins',
+            value: stats?.totalSuperAdmins ?? 0,
+            tone: 'pastel-amber',
+            icon: <Shield size={21} />,
+            to: '/super-admins',
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -119,19 +115,26 @@ export const DashboardPage: React.FC = () => {
             <Sparkles size={13} /> Qobo1live Partner Portal
           </div>
           <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>
-            Welcome back, {user?.fullName || 'Partner'}
+            Welcome, {user?.fullName || 'Partner'}
           </h1>
           <p style={{ fontSize: 13.5, opacity: 0.9, marginTop: 4 }}>
-            Track your broadcasters, live hours, agency performance &amp; team withdrawals in real time.
+            {user?.role === 'agency'
+              ? `Manage your Agency (${user.agencyCode || '-'}) hosts and track live performance.`
+              : 'Manage your agencies, onboard hosts, and track live streaming performance.'}
           </p>
         </div>
 
         <div className="hero-actions">
-          <button className="btn btn-glass btn-sm" onClick={() => navigate('/live/all-data')}>
-            <Activity size={14} /> All Live Data
+          {(user?.role === 'admin' || user?.role === 'super_admin') && (
+            <button className="btn btn-glass btn-sm" onClick={() => navigate('/agencies/add')}>
+              <UserPlus size={14} /> Add Agency
+            </button>
+          )}
+          <button className="btn btn-glass btn-sm" onClick={() => navigate('/hosts/add')}>
+            <UserPlus size={14} /> Add Host
           </button>
-          <button className="btn btn-glass btn-sm" onClick={() => navigate('/monthly-reports')}>
-            <CalendarDays size={14} /> Monthly Reports
+          <button className="btn btn-glass btn-sm" onClick={() => navigate('/live/data')}>
+            <Activity size={14} /> Live Data
           </button>
           <button className="btn btn-glass btn-sm" onClick={loadStats} disabled={loading}>
             <RefreshCw size={14} /> Refresh

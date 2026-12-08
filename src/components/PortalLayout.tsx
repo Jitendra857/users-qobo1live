@@ -2,25 +2,20 @@ import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
-  Award,
   Building2,
   CalendarDays,
   ChevronDown,
   ChevronUp,
-  Globe2,
   LayoutDashboard,
   LogOut,
   Menu,
-  Mic,
   Moon,
   Radio,
+  Shield,
   Sun,
-  Tag,
   UserCheck,
   UserPlus,
   Users,
-  Video,
-  Wallet,
   X,
 } from 'lucide-react';
 import { PortalRole, useAuth } from '../context/AuthContext';
@@ -34,12 +29,9 @@ interface MenuItem {
 }
 
 const ROLE_LABELS: Record<PortalRole, string> = {
-  super_admin: 'Portal Manager',
-  country_manager: 'Country Manager (BDM)',
-  bd: 'Business Development (BD)',
-  agency: 'Agency Panel',
-  cs: 'Support',
-  monitor: 'Monitor',
+  admin: 'Admin',
+  super_admin: 'Super Admin',
+  agency: 'Agency',
 };
 
 export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -51,9 +43,9 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
-    'Live Management': true,
-    Agencies: false,
-    'Business Development': false,
+    Agencies: true,
+    Hosts: true,
+    'Live Tracking': true,
   });
 
   if (!user) return null;
@@ -68,76 +60,42 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
   const canSee = (roles?: PortalRole[]) => {
     if (!roles || roles.length === 0) return true;
-    return user.role === 'super_admin' || roles.includes(user.role);
+    return roles.includes(user.role);
   };
 
-  // Matches the exact client video menu + strictly team-scoped Hiring & Withdrawals view
   const menu: MenuItem[] = [
     { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18} /> },
     {
-      label: 'Live Management',
-      icon: <Radio size={18} />,
-      children: [
-        { label: 'Live Video', path: '/live/video', icon: <Video size={15} /> },
-        { label: 'Voice Room', path: '/live/voice-room', icon: <Mic size={15} /> },
-        { label: 'Live End Video', path: '/live/end-video', icon: <Video size={15} /> },
-        { label: 'Live End Audio', path: '/live/end-audio', icon: <Mic size={15} /> },
-        { label: 'All Live Data', path: '/live/all-data', icon: <Activity size={15} /> },
-        { label: 'Video Live Data', path: '/live/video-data', icon: <Video size={15} /> },
-        { label: 'Audio Live Data', path: '/live/audio-data', icon: <Mic size={15} /> },
-        { label: 'Live Time Reward Users', path: '/live/rewards', icon: <Award size={15} /> },
-      ],
-    },
-    {
-      label: 'Broadcast Management',
-      path: '/broadcasts',
-      icon: <UserCheck size={18} />,
-    },
-    {
       label: 'Agencies',
       icon: <Building2 size={18} />,
-      roles: ['super_admin', 'country_manager', 'bd'],
+      roles: ['admin', 'super_admin'],
       children: [
         { label: 'Add Agency', path: '/agencies/add', icon: <UserPlus size={15} /> },
-        { label: 'View Agencies', path: '/agencies/view', icon: <Building2 size={15} /> },
+        { label: 'My Agencies', path: '/agencies/view', icon: <Building2 size={15} /> },
       ],
     },
     {
-      label: 'Business Development',
+      label: 'Hosts',
       icon: <Users size={18} />,
-      roles: ['super_admin', 'country_manager'],
       children: [
-        { label: 'Add Business Development', path: '/bd/add', icon: <UserPlus size={15} /> },
-        { label: 'View Business Development', path: '/bd/view', icon: <Users size={15} /> },
-        {
-          label: 'Country Managers (BDM)',
-          path: '/country-managers',
-          icon: <Globe2 size={15} />,
-          roles: ['super_admin'],
-        },
+        { label: 'Add Host', path: '/hosts/add', icon: <UserPlus size={15} /> },
+        { label: 'My Hosts', path: '/hosts/view', icon: <UserCheck size={15} /> },
       ],
     },
     {
-      label: 'Anchor Tags',
-      path: '/anchor-tags',
-      icon: <Tag size={18} />,
-      roles: ['super_admin', 'country_manager', 'bd'],
+      label: 'Live Tracking',
+      icon: <Activity size={18} />,
+      children: [
+        { label: 'Live Now', path: '/live/now', icon: <Radio size={15} /> },
+        { label: 'Live Data & Beans', path: '/live/data', icon: <Activity size={15} /> },
+        { label: 'Monthly Reports', path: '/reports/monthly', icon: <CalendarDays size={15} /> },
+      ],
     },
     {
-      label: 'Monthly Reports',
-      path: '/monthly-reports',
-      icon: <CalendarDays size={18} />,
-    },
-    {
-      label: 'Users Hiring',
-      path: '/hiring-requests',
-      icon: <UserPlus size={18} />,
-      roles: ['super_admin', 'country_manager', 'bd'],
-    },
-    {
-      label: 'Team Withdrawals',
-      path: '/withdrawals',
-      icon: <Wallet size={18} />,
+      label: 'Super Admins',
+      path: '/super-admins',
+      icon: <Shield size={18} />,
+      roles: ['admin'],
     },
   ];
 
@@ -162,7 +120,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
           <div className="brand-badge">
             <div className="brand-icon">Q1</div>
             <div>
-              <span style={{ fontSize: 15.5 }}>BDM Panel</span>
+              <span style={{ fontSize: 15.5 }}>Qobo1live Portal</span>
               <span className="badge badge-indigo" style={{ marginLeft: 8, fontSize: 11 }}>
                 {ROLE_LABELS[user.role] || user.role}
               </span>
@@ -171,11 +129,12 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
         </div>
 
         <div className="topbar-right">
-          <button className="icon-btn" onClick={toggleTheme} title="Toggle Theme">
+          <button type="button" className="icon-btn" onClick={toggleTheme} title="Toggle Theme">
             {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
           </button>
 
           <button
+            type="button"
             className="btn btn-outline btn-sm"
             onClick={() => setProfileOpen((v) => !v)}
             style={{ borderRadius: 999, paddingLeft: 6, paddingRight: 12 }}
@@ -203,7 +162,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
               <div style={{ padding: '6px 8px', borderBottom: '1px solid var(--border-color)', marginBottom: 6 }}>
                 <div style={{ fontWeight: 700, fontSize: 13.5 }}>{user.fullName}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                  @{user.username} {user.country ? `• ${user.country}` : ''}
+                  {user.phone || user.username} {user.country ? `• ${user.country}` : ''}
                 </div>
                 {user.agencyCode && (
                   <div style={{ fontSize: 12, color: 'var(--accent)', fontWeight: 600 }}>
@@ -212,6 +171,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 )}
               </div>
               <button
+                type="button"
                 className="nav-item"
                 style={{ color: '#dc2626', padding: '8px 10px' }}
                 onClick={() => {
@@ -258,6 +218,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
               return (
                 <button
                   key={item.label}
+                  type="button"
                   className={`nav-item ${active ? 'active' : ''}`}
                   onClick={() => handleNav(item.path!)}
                 >
@@ -276,6 +237,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
             return (
               <div key={item.label}>
                 <button
+                  type="button"
                   className="nav-group-btn"
                   onClick={() => setExpanded((prev) => ({ ...prev, [item.label]: !prev[item.label] }))}
                 >
@@ -291,6 +253,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
                     {visibleChildren.map((sub) => (
                       <button
                         key={sub.path}
+                        type="button"
                         className={`nav-subitem ${location.pathname === sub.path ? 'active' : ''}`}
                         onClick={() => handleNav(sub.path)}
                       >
@@ -306,12 +269,14 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
           <div className="sidebar-scope-card">
             <div style={{ fontWeight: 700, color: 'var(--accent)', marginBottom: 2 }}>
-              {ROLE_LABELS[user.role] || user.role}
+              {ROLE_LABELS[user.role]} View
             </div>
             <div style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-              {user.role === 'super_admin'
-                ? 'Manage Country Managers, BDs & Agencies'
-                : 'Isolated View • Only your team data is visible'}
+              {user.role === 'admin'
+                ? 'Full partner & agency tracking'
+                : user.role === 'super_admin'
+                ? 'Only your added Agencies & Hosts'
+                : `Only Agency ${user.agencyCode || ''} Hosts`}
             </div>
           </div>
         </aside>

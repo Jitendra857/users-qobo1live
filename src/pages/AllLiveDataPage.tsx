@@ -71,7 +71,7 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
   const exportCsv = () => {
     const headers = [
       'Sr', 'Join Date', 'Magic ID', 'Name', 'Country', 'Agency Name',
-      'Agency Code', 'BD Name', 'BDM Name', 'Time (HH:MM:SS)', 'Days', 'Beans',
+      'Agency Code', 'Super Admin', 'Time (HH:MM:SS)', 'Days', 'Beans',
     ];
     const rows = items.map((r) => [
       r.sr,
@@ -81,8 +81,7 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
       r.country,
       `"${(r.agencyName || '').replace(/"/g, '""')}"`,
       r.agencyCode,
-      `"${(r.bdName || '').replace(/"/g, '""')}"`,
-      `"${(r.bdmName || '').replace(/"/g, '""')}"`,
+      `"${(r.superAdminName || '-').replace(/"/g, '""')}"`,
       r.timeFormatted,
       r.days,
       r.beans,
@@ -208,7 +207,7 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
               <th>Host</th>
               <th>Country</th>
               <th>Agency</th>
-              <th>BD / BDM</th>
+              <th>Super Admin</th>
               <th>Join Date</th>
               <th>Live Time</th>
               <th>Days</th>
@@ -244,10 +243,7 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
                     <div style={{ fontWeight: 600 }}>{r.agencyName}</div>
                     <span className="id-chip" style={{ marginTop: 2 }}>{r.agencyCode}</span>
                   </td>
-                  <td>
-                    <div style={{ fontSize: 12.5 }}>BD: <strong>{r.bdName}</strong></div>
-                    <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>BDM: {r.bdmName}</div>
-                  </td>
+                  <td>{r.superAdminName || '-'}</td>
                   <td>{new Date(r.joinDate).toLocaleDateString('en-GB')}</td>
                   <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.timeFormatted}</td>
                   <td><span className="badge badge-indigo">{r.days}d</span></td>

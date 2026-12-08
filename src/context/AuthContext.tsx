@@ -1,13 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../services/api';
 
-export type PortalRole =
-  | 'super_admin'
-  | 'country_manager'
-  | 'bd'
-  | 'agency'
-  | 'cs'
-  | 'monitor';
+export type PortalRole = 'admin' | 'super_admin' | 'agency';
 
 export interface PortalUser {
   id: string;

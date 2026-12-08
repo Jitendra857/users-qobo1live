@@ -1,17 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Lock, RefreshCw, Unlock } from 'lucide-react';
+import { Lock, Mic, RefreshCw, Unlock, Video } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
 
-interface LiveStreamsPageProps {
-  type: 'video' | 'audio';
-  status: 'live' | 'ended';
-  title: string;
-}
-
-export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, title }) => {
+export const LiveNowPage: React.FC = () => {
+  const [tab, setTab] = useState<'video' | 'audio'>('video');
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
   const [seatModalRoom, setSeatModalRoom] = useState<any>(null);
   const [lockedSeats, setLockedSeats] = useState<number[]>([]);
   const [lockAll, setLockAll] = useState(false);
@@ -21,10 +17,10 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
   const load = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/live/streams', { params: { type, status } });
+      const res = await api.get('/live/streams', { params: { type: tab, status: 'live' } });
       setItems(res.data.data || []);
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to load streams');
+      toast.error(err.response?.data?.message || 'Failed to load live streams');
     } finally {
       setLoading(false);
     }
@@ -32,7 +28,7 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
 
   useEffect(() => {
     load();
-  }, [type, status]);
+  }, [tab]);
 
   const openSeatLock = (room: any) => {
     setSeatModalRoom(room);
@@ -51,11 +47,7 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
     if (!seatModalRoom) return;
     setSavingSeat(true);
     try {
-      await api.put(`/rooms/${seatModalRoom.id}/seat-lock`, {
-        lockedSeats,
-        lockAll,
-        reason,
-      });
+      await api.put(`/rooms/${seatModalRoom.id}/seat-lock`, { lockedSeats, lockAll, reason });
       toast.success('Room seat lock updated');
       setSeatModalRoom(null);
       load();
@@ -70,13 +62,26 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">{title}</h1>
-          <p className="page-subtitle">
-            {type === 'audio' ? 'Voice Rooms & Room Sit Lock Control' : 'Live Video Broadcasts'}
-          </p>
+          <h1 className="page-title">Live Now</h1>
+          <p className="page-subtitle">Real-time video broadcasts and voice rooms of your hosts</p>
         </div>
         <button className="btn btn-outline" onClick={load} disabled={loading}>
           <RefreshCw size={15} /> Refresh
+        </button>
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        <button
+          className={`btn ${tab === 'video' ? 'btn-primary' : 'btn-outline'}`}
+          onClick={() => setTab('video')}
+        >
+          <Video size={15} /> Live Video
+        </button>
+        <button
+          className={`btn ${tab === 'audio' ? 'btn-primary' : 'btn-outline'}`}
+          onClick={() => setTab('audio')}
+        >
+          <Mic size={15} /> Voice Rooms (Seat Lock)
         </button>
       </div>
 
@@ -84,26 +89,23 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
         <table>
           <thead>
             <tr>
-              <th>Sr</th>
-              <th>Room / Stream Title</th>
-              <th>Host Name</th>
-              <th>Country</th>
+              <th>#</th>
+              <th>Title</th>
+              <th>Host</th>
               <th>Agency</th>
-              <th>BD Name</th>
-              <th>{type === 'video' ? 'Viewers' : 'Seats'}</th>
+              <th>Country</th>
+              <th>{tab === 'video' ? 'Viewers' : 'Seats'}</th>
               <th>Status</th>
-              {type === 'audio' && status === 'live' && <th>Room Sit Lock</th>}
+              {tab === 'audio' && <th>Room Sit Lock</th>}
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: 24 }}>Loading...</td>
-              </tr>
+              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 28 }}>Loading...</td></tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: 24, color: 'var(--text-secondary)' }}>
-                  No records found
+                <td colSpan={8} style={{ textAlign: 'center', padding: 32, color: 'var(--text-secondary)' }}>
+                  No active {tab === 'video' ? 'video streams' : 'voice rooms'} for your hosts right now
                 </td>
               </tr>
             ) : (
@@ -117,16 +119,11 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
                       <span>{item.host?.name || '-'}</span>
                     </div>
                   </td>
-                  <td>{item.host?.country || item.country || '-'}</td>
                   <td>{item.agencyName} <span className="id-chip">{item.agencyCode}</span></td>
-                  <td>{item.bdName}</td>
-                  <td>{type === 'video' ? item.viewerCount : `${item.seatConfig || 8} Seats`}</td>
-                  <td>
-                    <span className={`badge ${status === 'live' ? 'badge-green' : 'badge-amber'}`}>
-                      {status === 'live' ? '● Live' : 'Ended'}
-                    </span>
-                  </td>
-                  {type === 'audio' && status === 'live' && (
+                  <td>{item.host?.country || item.country || '-'}</td>
+                  <td>{tab === 'video' ? item.viewerCount : `${item.seatConfig || 8} Seats`}</td>
+                  <td><span className="badge badge-green">● Live</span></td>
+                  {tab === 'audio' && (
                     <td>
                       <button className="btn btn-outline btn-sm" onClick={() => openSeatLock(item)}>
                         {item.seatLock?.lockAll || item.seatLock?.lockedSeats?.length > 0 ? (
@@ -153,11 +150,7 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
             </p>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 14, fontWeight: 600, fontSize: 13.5 }}>
-              <input
-                type="checkbox"
-                checked={lockAll}
-                onChange={(e) => setLockAll(e.target.checked)}
-              />
+              <input type="checkbox" checked={lockAll} onChange={(e) => setLockAll(e.target.checked)} />
               Lock All Seats in Room
             </label>
 
@@ -181,12 +174,7 @@ export const LiveStreamsPage: React.FC<LiveStreamsPageProps> = ({ type, status, 
 
             <div className="field-group" style={{ marginBottom: 14 }}>
               <label className="field-label">Reason (Optional)</label>
-              <input
-                className="input"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="e.g. Host locked VIP seats"
-              />
+              <input className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Host locked VIP seats" />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>

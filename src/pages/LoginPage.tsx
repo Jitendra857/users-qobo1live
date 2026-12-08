@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, KeyRound, Phone, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, KeyRound, Phone } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -119,7 +119,7 @@ export const LoginPage: React.FC = () => {
         </div>
         <h1 style={{ fontSize: 22, fontWeight: 800 }}>Qobo1live</h1>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
-          Business Development &amp; Agency Management Portal
+          Admin, Super Admin &amp; Agency Partner Portal
         </p>
       </div>
 
@@ -287,22 +287,6 @@ export const LoginPage: React.FC = () => {
           </form>
         )}
 
-        <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--border-color)', textAlign: 'center' }}>
-          <Link
-            to="/hiring"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: 13,
-              fontWeight: 600,
-              color: 'var(--accent)',
-              textDecoration: 'none',
-            }}
-          >
-            <Sparkles size={15} /> Apply for Host / Agency / BD Hiring
-          </Link>
-        </div>
       </div>
     </div>
   );
