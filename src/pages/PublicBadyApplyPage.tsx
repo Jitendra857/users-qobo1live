@@ -65,21 +65,30 @@ export const PublicBadyApplyPage: React.FC = () => {
 
   return (
     <div className="login-page" style={{ justifyContent: 'flex-start', paddingTop: 36 }}>
-      <div className="login-card" style={{ maxWidth: 620 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+      <div className="login-card" style={{ maxWidth: 660 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
           <div className="brand-badge">
             <div className="brand-icon">Q1</div>
             <div>
-              <div>Qobo1live — Bady (BD) Registration</div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 400 }}>
-                {sponsor ? `Invited by Super Admin: ${sponsor.name}` : 'Join as Business Development Partner'}
+              <div style={{ fontWeight: 800, fontSize: 16.5 }}>Qobo1live — Bady (BD) Registration</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 500 }}>
+                Join as Business Development Partner
               </div>
             </div>
           </div>
-          <Link to="/login" className="btn btn-outline btn-sm" style={{ textDecoration: 'none' }}>
+          <Link to="/login" className="btn btn-outline btn-sm">
             <ArrowLeft size={14} /> Portal Login
           </Link>
         </div>
+
+        {sponsor && (
+          <div className="share-invite-banner" style={{ marginBottom: 18, padding: '12px 16px' }}>
+            <div style={{ fontSize: 13 }}>
+              Invited by Super Admin: <strong style={{ color: 'var(--accent)' }}>{sponsor.name}</strong> ({sponsor.country})
+            </div>
+            <span className="badge badge-indigo">Verified Invite</span>
+          </div>
+        )}
 
         {linkError ? (
           <div style={{ textAlign: 'center', padding: '24px 10px', color: '#dc2626', fontWeight: 600 }}>

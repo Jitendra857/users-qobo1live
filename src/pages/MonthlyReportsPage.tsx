@@ -55,35 +55,41 @@ export const MonthlyReportsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Sr</th>
-              <th>Month</th>
-              <th>New Talent</th>
-              <th>Active Talent</th>
-              <th>Total Talent</th>
-              <th>Live Duration</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24 }}>Loading...</td></tr>
-            ) : (
-              rows.map((r) => (
-                <tr key={r.sr}>
-                  <td>{r.sr}</td>
-                  <td style={{ fontWeight: 600 }}>{r.month}</td>
-                  <td>{r.newTalent}</td>
-                  <td>{r.activeTalent}</td>
-                  <td style={{ fontWeight: 700 }}>{r.totalTalent}</td>
-                  <td>{r.liveDuration}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <div className="data-surface">
+        <div className="data-toolbar">
+          <div style={{ fontWeight: 700, fontSize: 14 }}>Monthly Breakdown — {year}</div>
+          <span className="badge badge-indigo">{rows.length} Months</span>
+        </div>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Sr</th>
+                <th>Month</th>
+                <th>New Talent</th>
+                <th>Active Talent</th>
+                <th>Total Talent</th>
+                <th>Live Duration</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--text-secondary)' }}>Loading reports...</td></tr>
+              ) : (
+                rows.map((r) => (
+                  <tr key={r.sr}>
+                    <td style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{r.sr}</td>
+                    <td style={{ fontWeight: 700 }}>{r.month}</td>
+                    <td>{r.newTalent}</td>
+                    <td>{r.activeTalent}</td>
+                    <td style={{ fontWeight: 800, color: 'var(--accent)' }}>{r.totalTalent}</td>
+                    <td><span className="id-chip">{r.liveDuration}</span></td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

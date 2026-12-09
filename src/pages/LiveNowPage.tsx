@@ -70,75 +70,92 @@ export const LiveNowPage: React.FC = () => {
         </button>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        <button
-          className={`btn ${tab === 'video' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setTab('video')}
-        >
-          <Video size={15} /> Live Video
-        </button>
-        <button
-          className={`btn ${tab === 'audio' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setTab('audio')}
-        >
-          <Mic size={15} /> Voice Rooms (Seat Lock)
-        </button>
-      </div>
+      <div className="data-surface">
+        <div className="data-toolbar">
+          <div className="segmented-tabs">
+            <button
+              type="button"
+              className={`segmented-tab ${tab === 'video' ? 'active' : ''}`}
+              onClick={() => setTab('video')}
+            >
+              <Video size={14} /> Live Video
+            </button>
+            <button
+              type="button"
+              className={`segmented-tab ${tab === 'audio' ? 'active' : ''}`}
+              onClick={() => setTab('audio')}
+            >
+              <Mic size={14} /> Voice Rooms (Seat Lock)
+            </button>
+          </div>
+          <span className="badge badge-indigo">{items.length} Active</span>
+        </div>
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Title</th>
-              <th>Host</th>
-              <th>Agency</th>
-              <th>Country</th>
-              <th>{tab === 'video' ? 'Viewers' : 'Seats'}</th>
-              <th>Status</th>
-              {tab === 'audio' && <th>Room Sit Lock</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 28 }}>Loading...</td></tr>
-            ) : items.length === 0 ? (
+        <div className="table-scroll">
+          <table>
+            <thead>
               <tr>
-                <td colSpan={8} style={{ textAlign: 'center', padding: 32, color: 'var(--text-secondary)' }}>
-                  No active {tab === 'video' ? 'video streams' : 'voice rooms'} for your hosts right now
-                </td>
+                <th>#</th>
+                <th>Title</th>
+                <th>Host</th>
+                <th>Agency</th>
+                <th>Country</th>
+                <th>{tab === 'video' ? 'Viewers' : 'Seats'}</th>
+                <th>Status</th>
+                {tab === 'audio' && <th>Room Sit Lock</th>}
               </tr>
-            ) : (
-              items.map((item, idx) => (
-                <tr key={item.id}>
-                  <td>{idx + 1}</td>
-                  <td style={{ fontWeight: 600 }}>{item.title || '-'}</td>
-                  <td>
-                    <div className="avatar-chip">
-                      <span className="avatar-dot">{(item.host?.name || 'H').slice(0, 1).toUpperCase()}</span>
-                      <span>{item.host?.name || '-'}</span>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={8} style={{ textAlign: 'center', padding: 36, color: 'var(--text-secondary)' }}>Loading streams...</td></tr>
+              ) : items.length === 0 ? (
+                <tr>
+                  <td colSpan={8} style={{ padding: 0 }}>
+                    <div className="empty-state">
+                      <div className="empty-icon-ring">
+                        {tab === 'video' ? <Video size={22} /> : <Mic size={22} />}
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>
+                        No active {tab === 'video' ? 'video streams' : 'voice rooms'} right now
+                      </div>
+                      <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                        Active rooms from your linked agency hosts will appear here in real time.
+                      </div>
                     </div>
                   </td>
-                  <td>{item.agencyName} <span className="id-chip">{item.agencyCode}</span></td>
-                  <td>{item.host?.country || item.country || '-'}</td>
-                  <td>{tab === 'video' ? item.viewerCount : `${item.seatConfig || 8} Seats`}</td>
-                  <td><span className="badge badge-green">● Live</span></td>
-                  {tab === 'audio' && (
-                    <td>
-                      <button className="btn btn-outline btn-sm" onClick={() => openSeatLock(item)}>
-                        {item.seatLock?.lockAll || item.seatLock?.lockedSeats?.length > 0 ? (
-                          <><Lock size={13} /> Locked ({item.seatLock.lockAll ? 'All' : item.seatLock.lockedSeats.length})</>
-                        ) : (
-                          <><Unlock size={13} /> Sit Lock</>
-                        )}
-                      </button>
-                    </td>
-                  )}
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                items.map((item, idx) => (
+                  <tr key={item.id}>
+                    <td style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{idx + 1}</td>
+                    <td style={{ fontWeight: 700 }}>{item.title || '-'}</td>
+                    <td>
+                      <div className="avatar-chip">
+                        <span className="avatar-dot">{(item.host?.name || 'H').slice(0, 1).toUpperCase()}</span>
+                        <span>{item.host?.name || '-'}</span>
+                      </div>
+                    </td>
+                    <td>{item.agencyName} <span className="id-chip">{item.agencyCode}</span></td>
+                    <td>{item.host?.country || item.country || '-'}</td>
+                    <td>{tab === 'video' ? item.viewerCount : `${item.seatConfig || 8} Seats`}</td>
+                    <td><span className="badge badge-green">Live</span></td>
+                    {tab === 'audio' && (
+                      <td>
+                        <button className="btn btn-outline btn-sm" onClick={() => openSeatLock(item)}>
+                          {item.seatLock?.lockAll || item.seatLock?.lockedSeats?.length > 0 ? (
+                            <><Lock size={13} /> Locked ({item.seatLock.lockAll ? 'All' : item.seatLock.lockedSeats.length})</>
+                          ) : (
+                            <><Unlock size={13} /> Sit Lock</>
+                          )}
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {seatModalRoom && (

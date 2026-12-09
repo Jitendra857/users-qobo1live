@@ -131,9 +131,10 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
           </button>
           <div className="brand-badge">
             <div className="brand-icon">Q1</div>
-            <div>
-              <span style={{ fontSize: 15.5 }}>Qobo1live Portal</span>
-              <span className="badge badge-indigo" style={{ marginLeft: 8, fontSize: 11 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: '-0.02em' }}>Qobo1live Portal</span>
+              <span className="role-pill">
+                <span className="role-pill-dot" />
                 {ROLE_LABELS[user.role] || user.role}
               </span>
             </div>
@@ -147,23 +148,10 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="profile-pill-btn"
             onClick={() => setProfileOpen((v) => !v)}
-            style={{ borderRadius: 999, paddingLeft: 6, paddingRight: 12 }}
           >
-            <span
-              style={{
-                width: 26,
-                height: 26,
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, #4f46e5, #06b6d4)',
-                color: '#fff',
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: 12,
-                fontWeight: 700,
-              }}
-            >
+            <span className="profile-avatar">
               {user.fullName.slice(0, 1).toUpperCase()}
             </span>
             <span>{user.fullName}</span>
@@ -209,13 +197,12 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '4px 8px 10px',
-              borderBottom: '1px solid var(--border-color)',
-              marginBottom: 8,
+              padding: '4px 6px 8px',
+              marginBottom: 4,
             }}
           >
-            <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-secondary)' }}>
-              Navigation
+            <span className="sidebar-section-title" style={{ padding: 0 }}>
+              Partner Menu
             </span>
             {mobileOpen && (
               <button type="button" className="icon-btn" onClick={() => setMobileOpen(false)}>

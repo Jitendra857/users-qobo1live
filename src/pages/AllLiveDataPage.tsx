@@ -199,93 +199,103 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
         </div>
       </div>
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Host</th>
-              <th>Country</th>
-              <th>Agency</th>
-              <th>Bady / Super Admin</th>
-              <th>Join Date</th>
-              <th>Live Time</th>
-              <th>Days</th>
-              <th>Beans</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan={9} style={{ textAlign: 'center', padding: 28 }}>Loading...</td></tr>
-            ) : items.length === 0 ? (
+      <div className="data-surface">
+        <div className="table-scroll">
+          <table>
+            <thead>
               <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: 32, color: 'var(--text-secondary)' }}>
-                  No agency/team live records found for your account
-                </td>
+                <th>#</th>
+                <th>Host</th>
+                <th>Country</th>
+                <th>Agency</th>
+                <th>Bady / Super Admin</th>
+                <th>Join Date</th>
+                <th>Live Time</th>
+                <th>Days</th>
+                <th>Beans</th>
               </tr>
-            ) : (
-              items.map((r) => (
-                <tr key={r.hostId}>
-                  <td>{r.sr}</td>
-                  <td>
-                    <div className="avatar-chip">
-                      <span className="avatar-dot">{(r.name || 'H').slice(0, 1).toUpperCase()}</span>
-                      <div>
-                        <div style={{ fontWeight: 600 }}>{r.name}</div>
-                        <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                          {r.magicId}
-                        </div>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={9} style={{ textAlign: 'center', padding: 36, color: 'var(--text-secondary)' }}>Loading live data...</td></tr>
+              ) : items.length === 0 ? (
+                <tr>
+                  <td colSpan={9} style={{ padding: 0 }}>
+                    <div className="empty-state">
+                      <div className="empty-icon-ring">
+                        <Users size={22} />
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>No live records found</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                        Try adjusting the date range, month, or search filters above.
                       </div>
                     </div>
                   </td>
-                  <td>{r.country}</td>
-                  <td>
-                    <div style={{ fontWeight: 600 }}>{r.agencyName}</div>
-                    <span className="id-chip" style={{ marginTop: 2 }}>{r.agencyCode}</span>
-                  </td>
-                  <td>
-                    <div style={{ fontSize: 12.5 }}>Bady: <strong>{r.badyName || '-'}</strong></div>
-                    <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>SA: {r.superAdminName || '-'}</div>
-                  </td>
-                  <td>{new Date(r.joinDate).toLocaleDateString('en-GB')}</td>
-                  <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.timeFormatted}</td>
-                  <td><span className="badge badge-indigo">{r.days}d</span></td>
-                  <td style={{ fontWeight: 800, color: 'var(--accent)' }}>{r.beans.toLocaleString()}</td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                items.map((r) => (
+                  <tr key={r.hostId}>
+                    <td style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{r.sr}</td>
+                    <td>
+                      <div className="avatar-chip">
+                        <span className="avatar-dot">{(r.name || 'H').slice(0, 1).toUpperCase()}</span>
+                        <div>
+                          <div style={{ fontWeight: 700 }}>{r.name}</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+                            {r.magicId}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{r.country}</td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{r.agencyName}</div>
+                      <span className="id-chip" style={{ marginTop: 2 }}>{r.agencyCode}</span>
+                    </td>
+                    <td>
+                      <div style={{ fontSize: 12.5 }}>Bady: <strong>{r.badyName || '-'}</strong></div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>SA: {r.superAdminName || '-'}</div>
+                    </td>
+                    <td>{new Date(r.joinDate).toLocaleDateString('en-GB')}</td>
+                    <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.timeFormatted}</td>
+                    <td><span className="badge badge-indigo">{r.days}d</span></td>
+                    <td style={{ fontWeight: 800, color: 'var(--accent)' }}>{r.beans.toLocaleString()}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
 
-      <div className="pagination-bar">
-        <span style={{ color: 'var(--text-secondary)' }}>
-          Showing <strong>{items.length}</strong> of <strong>{total}</strong> records
-        </span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button
-            className="btn btn-outline btn-sm"
-            disabled={page <= 1}
-            onClick={() => {
-              const p = page - 1;
-              setPage(p);
-              fetchData(p);
-            }}
-          >
-            Prev
-          </button>
-          <span style={{ padding: '4px 10px', fontWeight: 600 }}>Page {page} / {totalPages}</span>
-          <button
-            className="btn btn-outline btn-sm"
-            disabled={page >= totalPages}
-            onClick={() => {
-              const p = page + 1;
-              setPage(p);
-              fetchData(p);
-            }}
-          >
-            Next
-          </button>
+        <div className="pagination-bar">
+          <span style={{ color: 'var(--text-secondary)' }}>
+            Showing <strong>{items.length}</strong> of <strong>{total}</strong> records
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              className="btn btn-outline btn-sm"
+              disabled={page <= 1}
+              onClick={() => {
+                const p = page - 1;
+                setPage(p);
+                fetchData(p);
+              }}
+            >
+              Prev
+            </button>
+            <span style={{ padding: '4px 10px', fontWeight: 600 }}>Page {page} / {totalPages}</span>
+            <button
+              className="btn btn-outline btn-sm"
+              disabled={page >= totalPages}
+              onClick={() => {
+                const p = page + 1;
+                setPage(p);
+                fetchData(p);
+              }}
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
     </div>

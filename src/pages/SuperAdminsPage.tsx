@@ -113,53 +113,72 @@ export const SuperAdminsPage: React.FC = () => {
         </div>
       </form>
 
-      <div className="card" style={{ marginBottom: 14, display: 'flex', gap: 10 }}>
-        <input className="input" placeholder="Search by name, phone, username..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        <button className="btn btn-primary" onClick={load}><Search size={15} /> Search</button>
-      </div>
+      <div className="data-surface">
+        <div className="data-toolbar">
+          <div style={{ fontWeight: 700, fontSize: 14 }}>Super Admin Accounts ({items.length})</div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              load();
+            }}
+            style={{ display: 'flex', gap: 8, flex: '1 1 260px', maxWidth: 420 }}
+          >
+            <div className="search-input-wrap">
+              <Search size={15} className="search-input-icon" />
+              <input
+                className="input"
+                placeholder="Search by name, phone, username..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn-primary btn-sm">Search</button>
+          </form>
+        </div>
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Name</th>
-              <th>Phone</th>
-              <th>Username / Email</th>
-              <th>Country</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: 28, color: 'var(--text-secondary)' }}>No Super Admins created yet</td></tr>
-            ) : (
-              items.map((m, idx) => (
-                <tr key={m.id}>
-                  <td>{idx + 1}</td>
-                  <td>
-                    <div className="avatar-chip">
-                      <span className="avatar-dot">{(m.fullName || 'S').slice(0, 1).toUpperCase()}</span>
-                      <span>{m.fullName}</span>
-                    </div>
-                  </td>
-                  <td>{m.phone || '-'}</td>
-                  <td>{m.email || m.username}</td>
-                  <td>{m.country || '-'}</td>
-                  <td>
-                    <span className={`badge ${m.status === 'active' ? 'badge-green' : 'badge-red'}`}>{m.status}</span>
-                  </td>
-                  <td>
-                    <button className="btn btn-outline btn-sm" onClick={() => toggleStatus(m)}>
-                      {m.status === 'active' ? 'Disable' : 'Activate'}
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Username / Email</th>
+                <th>Country</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.length === 0 ? (
+                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--text-secondary)' }}>No Super Admins created yet</td></tr>
+              ) : (
+                items.map((m, idx) => (
+                  <tr key={m.id}>
+                    <td style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{idx + 1}</td>
+                    <td>
+                      <div className="avatar-chip">
+                        <span className="avatar-dot">{(m.fullName || 'S').slice(0, 1).toUpperCase()}</span>
+                        <span style={{ fontWeight: 700 }}>{m.fullName}</span>
+                      </div>
+                    </td>
+                    <td><span className="id-chip">{m.phone || '-'}</span></td>
+                    <td>{m.email || m.username}</td>
+                    <td>{m.country || '-'}</td>
+                    <td>
+                      <span className={`badge ${m.status === 'active' ? 'badge-green' : 'badge-red'}`}>{m.status}</span>
+                    </td>
+                    <td>
+                      <button className="btn btn-outline btn-sm" onClick={() => toggleStatus(m)}>
+                        {m.status === 'active' ? 'Disable' : 'Activate'}
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

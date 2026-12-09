@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Plus, Search, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Plus, Search, UserCheck, UserPlus, UserX, Users, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -9,13 +9,11 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // View Hosts state
-  const [status, setStatus] = useState('all');
+  const [status, setStatus] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [search, setSearch] = useState('');
-  const [hosts, setHosts] = useState<any[]>([]);
+  const [allHosts, setAllHosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Add Host state
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupResults, setLookupResults] = useState<any[]>([]);
   const [agencies, setAgencies] = useState<any[]>([]);
@@ -27,11 +25,11 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
     agencyCode: user?.agencyCode || '',
   });
 
-  const loadHosts = async () => {
+  const loadHosts = async (query = search) => {
     setLoading(true);
     try {
-      const res = await api.get('/hosts', { params: { status, search: search || undefined } });
-      setHosts(res.data.data || []);
+      const res = await api.get('/hosts', { params: { status: 'all', search: query.trim() || undefined } });
+      setAllHosts(res.data.data || []);
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to load hosts');
     } finally {
@@ -41,17 +39,20 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
 
   useEffect(() => {
     if (mode === 'view') {
-      loadHosts();
+      loadHosts('');
     } else if (user?.role !== 'agency') {
-      api.get('/agencies').then((res) => {
-        const list = res.data.data || [];
-        setAgencies(list);
-        if (list.length > 0 && !form.agencyCode) {
-          setForm((prev) => ({ ...prev, agencyCode: list[0].code }));
-        }
-      }).catch(() => {});
+      api
+        .get('/agencies')
+        .then((res) => {
+          const list = res.data.data || [];
+          setAgencies(list);
+          if (list.length > 0 && !form.agencyCode) {
+            setForm((prev) => ({ ...prev, agencyCode: list[0].code }));
+          }
+        })
+        .catch(() => {});
     }
-  }, [mode, status]);
+  }, [mode]);
 
   const handleLookup = async () => {
     if (lookupQuery.trim().length < 3) {
@@ -104,26 +105,32 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
 
   if (mode === 'add') {
     return (
-      <div>
+      <div className="form-shell">
         <div className="page-header">
           <div>
             <h1 className="page-title">Add Host</h1>
             <p className="page-subtitle">Search any Qobo1live user by Magic ID, Phone, or Name and add to your agency</p>
           </div>
           <button className="btn btn-outline" onClick={() => navigate('/hosts/view')}>
-            <ArrowLeft size={15} /> Back to Hosts
+            <ArrowLeft size={15} /> View Hosts
           </button>
         </div>
 
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div className="section-heading" style={{ marginBottom: 12 }}>1. Find Existing App User (Optional)</div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <input
-              className="input"
-              placeholder="Enter Magic ID (idc...), Phone Number, or Name..."
-              value={lookupQuery}
-              onChange={(e) => setLookupQuery(e.target.value)}
-            />
+        <div className="card" style={{ marginBottom: 18 }}>
+          <div className="section-heading" style={{ marginBottom: 14 }}>
+            <span className="section-step-dot">1</span>
+            Find Existing App User (Optional)
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <div className="search-input-wrap">
+              <Search size={15} className="search-input-icon" />
+              <input
+                className="input"
+                placeholder="Enter Magic ID (idc...), Phone Number, or Name..."
+                value={lookupQuery}
+                onChange={(e) => setLookupQuery(e.target.value)}
+              />
+            </div>
             <button type="button" className="btn btn-primary" onClick={handleLookup}>
               <Search size={15} /> Find User
             </button>
@@ -147,7 +154,7 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
                       <td>
                         <div className="avatar-chip">
                           <span className="avatar-dot">{(u.name || 'U').slice(0, 1).toUpperCase()}</span>
-                          <span>{u.name || 'Unnamed'}</span>
+                          <span style={{ fontWeight: 700 }}>{u.name || 'Unnamed'}</span>
                         </div>
                       </td>
                       <td><span className="id-chip">{u.id}</span></td>
@@ -166,8 +173,11 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
           )}
         </div>
 
-        <form className="card" onSubmit={handleAddHost} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div className="section-heading">2. Host Details</div>
+        <form className="card" onSubmit={handleAddHost} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="section-heading">
+            <span className="section-step-dot">2</span>
+            Host Details
+          </div>
           <div className="form-grid">
             {user?.role !== 'agency' && (
               <div className="field-group">
@@ -225,7 +235,10 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <button type="button" className="btn btn-outline" onClick={() => navigate('/hosts/view')}>
+              Cancel
+            </button>
             <button className="btn btn-primary" type="submit" disabled={loading}>
               <UserPlus size={15} /> {loading ? 'Adding Host...' : 'Add Host to Agency'}
             </button>
@@ -235,12 +248,18 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
     );
   }
 
+  const approvedCount = allHosts.filter((h) => h.status === 'approved').length;
+  const pendingCount = allHosts.filter((h) => h.status === 'pending').length;
+  const rejectedCount = allHosts.filter((h) => h.status === 'rejected').length;
+  const filteredHosts =
+    status === 'all' ? allHosts : allHosts.filter((h) => h.status === status);
+
   return (
     <div>
       <div className="page-header">
         <div>
           <h1 className="page-title">My Hosts</h1>
-          <p className="page-subtitle">Hosts belonging to your agencies</p>
+          <p className="page-subtitle">Manage host approvals and track talent across your agencies</p>
         </div>
         <button className="btn btn-primary" onClick={() => navigate('/hosts/add')}>
           <Plus size={15} /> Add Host
@@ -248,103 +267,191 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
       </div>
 
       <div className="listing-kpi-strip">
-        <div className="listing-kpi-card">
+        <div
+          className={`listing-kpi-card clickable ${status === 'all' ? 'active-ring' : ''}`}
+          onClick={() => setStatus('all')}
+        >
           <div>
-            <div className="listing-kpi-label">Listed Hosts</div>
-            <div className="listing-kpi-val">{hosts.length}</div>
+            <div className="listing-kpi-label">Total Hosts</div>
+            <div className="listing-kpi-val">{allHosts.length}</div>
+            <div className="listing-kpi-sub">Across your agencies</div>
           </div>
           <div className="pastel-icon-pill" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-            <Users size={18} />
+            <Users size={19} />
+          </div>
+        </div>
+
+        <div
+          className={`listing-kpi-card clickable ${status === 'approved' ? 'active-ring' : ''}`}
+          onClick={() => setStatus('approved')}
+        >
+          <div>
+            <div className="listing-kpi-label">Approved Hosts</div>
+            <div className="listing-kpi-val" style={{ color: '#16a34a' }}>{approvedCount}</div>
+            <div className="listing-kpi-sub">Active live talent</div>
+          </div>
+          <div className="pastel-icon-pill" style={{ background: '#dcfce7', color: '#15803d' }}>
+            <UserCheck size={19} />
+          </div>
+        </div>
+
+        <div
+          className={`listing-kpi-card clickable ${status === 'pending' ? 'active-ring' : ''}`}
+          onClick={() => setStatus('pending')}
+        >
+          <div>
+            <div className="listing-kpi-label">Pending Approval</div>
+            <div className="listing-kpi-val" style={{ color: '#d97706' }}>{pendingCount}</div>
+            <div className="listing-kpi-sub">Needs review</div>
+          </div>
+          <div className="pastel-icon-pill" style={{ background: '#fef3c7', color: '#b45309' }}>
+            <Clock size={19} />
+          </div>
+        </div>
+
+        <div
+          className={`listing-kpi-card clickable ${status === 'rejected' ? 'active-ring' : ''}`}
+          onClick={() => setStatus('rejected')}
+        >
+          <div>
+            <div className="listing-kpi-label">Rejected</div>
+            <div className="listing-kpi-val" style={{ color: '#dc2626' }}>{rejectedCount}</div>
+            <div className="listing-kpi-sub">Declined hosts</div>
+          </div>
+          <div className="pastel-icon-pill" style={{ background: '#fee2e2', color: '#b91c1c' }}>
+            <UserX size={19} />
           </div>
         </div>
       </div>
 
-      <div className="card" style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-        <select className="select" style={{ maxWidth: 180 }} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="all">All Status</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
-        <input
-          className="input"
-          style={{ flex: 1, minWidth: 200 }}
-          placeholder="Search host name, Magic ID, agency code..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <button className="btn btn-primary" onClick={loadHosts}>
-          <Search size={15} /> Search
-        </button>
-      </div>
+      <div className="data-surface">
+        <div className="data-toolbar">
+          <div className="segmented-tabs">
+            {(
+              [
+                { key: 'all', label: 'All', count: allHosts.length },
+                { key: 'approved', label: 'Approved', count: approvedCount },
+                { key: 'pending', label: 'Pending', count: pendingCount },
+                { key: 'rejected', label: 'Rejected', count: rejectedCount },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                className={`segmented-tab ${status === t.key ? 'active' : ''}`}
+                onClick={() => setStatus(t.key)}
+              >
+                {t.label}
+                <span className="tab-count">{t.count}</span>
+              </button>
+            ))}
+          </div>
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Host</th>
-              <th>Agency</th>
-              <th>Country</th>
-              <th>WhatsApp</th>
-              <th>Beans</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan={8} style={{ textAlign: 'center', padding: 28 }}>Loading...</td></tr>
-            ) : hosts.length === 0 ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              loadHosts(search);
+            }}
+            style={{ display: 'flex', gap: 8, flex: '1 1 260px', maxWidth: 420 }}
+          >
+            <div className="search-input-wrap">
+              <Search size={15} className="search-input-icon" />
+              <input
+                className="input"
+                placeholder="Search host name, Magic ID, agency code..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn-primary btn-sm">
+              Search
+            </button>
+          </form>
+        </div>
+
+        <div className="table-scroll">
+          <table>
+            <thead>
               <tr>
-                <td colSpan={8} style={{ textAlign: 'center', padding: 32, color: 'var(--text-secondary)' }}>
-                  No hosts in your agency yet. Click "+ Add Host" to add one.
-                </td>
+                <th>#</th>
+                <th>Host</th>
+                <th>Agency</th>
+                <th>Country</th>
+                <th>WhatsApp</th>
+                <th>Beans</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
-            ) : (
-              hosts.map((h, idx) => (
-                <tr key={h.id}>
-                  <td>{idx + 1}</td>
-                  <td>
-                    <div className="avatar-chip">
-                      <span className="avatar-dot">{(h.hostName || 'H').slice(0, 1).toUpperCase()}</span>
-                      <div>
-                        <div style={{ fontWeight: 600 }}>{h.hostName}</div>
-                        <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{h.magicId}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div style={{ fontWeight: 600 }}>{h.agencyName}</div>
-                    <span className="id-chip">{h.agencyCode}</span>
-                  </td>
-                  <td>{h.country}</td>
-                  <td>{h.whatsapp}</td>
-                  <td style={{ fontWeight: 700, color: 'var(--accent)' }}>{h.beans?.toLocaleString() || 0}</td>
-                  <td>
-                    <span className={`badge ${h.status === 'approved' ? 'badge-green' : h.status === 'rejected' ? 'badge-red' : 'badge-amber'}`}>
-                      {h.status}
-                    </span>
-                  </td>
-                  <td>
-                    {h.status === 'pending' ? (
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button className="btn btn-success btn-sm" onClick={() => handleProcess(h.id, 'approved')}>
-                          <Check size={13} /> Approve
-                        </button>
-                        <button className="btn btn-danger btn-sm" onClick={() => handleProcess(h.id, 'rejected')}>
-                          <X size={13} /> Reject
-                        </button>
-                      </div>
-                    ) : (
-                      <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>Active</span>
-                    )}
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: 36, color: 'var(--text-secondary)' }}>
+                    Loading hosts...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : filteredHosts.length === 0 ? (
+                <tr>
+                  <td colSpan={8} style={{ padding: 0 }}>
+                    <div className="empty-state">
+                      <div className="empty-icon-ring">
+                        <Users size={24} />
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>No hosts found</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                        Add a host directly or check another status filter.
+                      </div>
+                      <button className="btn btn-primary btn-sm" onClick={() => navigate('/hosts/add')}>
+                        <Plus size={14} /> Add Host
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                filteredHosts.map((h, idx) => (
+                  <tr key={h.id}>
+                    <td style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{idx + 1}</td>
+                    <td>
+                      <div className="avatar-chip">
+                        <span className="avatar-dot">{(h.hostName || 'H').slice(0, 1).toUpperCase()}</span>
+                        <div>
+                          <div style={{ fontWeight: 700 }}>{h.hostName}</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{h.magicId}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{h.agencyName}</div>
+                      <span className="id-chip">{h.agencyCode}</span>
+                    </td>
+                    <td>{h.country}</td>
+                    <td>{h.whatsapp || '-'}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--accent)' }}>{h.beans?.toLocaleString() || 0}</td>
+                    <td>
+                      <span className={`badge ${h.status === 'approved' ? 'badge-green' : h.status === 'rejected' ? 'badge-red' : 'badge-amber'}`}>
+                        {h.status}
+                      </span>
+                    </td>
+                    <td>
+                      {h.status === 'pending' ? (
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn btn-success btn-sm" onClick={() => handleProcess(h.id, 'approved')}>
+                            <Check size={13} /> Approve
+                          </button>
+                          <button className="btn btn-danger btn-sm" onClick={() => handleProcess(h.id, 'rejected')}>
+                            <X size={13} /> Reject
+                          </button>
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 500 }}>Active</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
