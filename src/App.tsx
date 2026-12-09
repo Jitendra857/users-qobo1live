@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider, PortalRole, useAuth } from './context/AuthContext';
 import { PortalLayout } from './components/PortalLayout';
 import { LoginPage } from './pages/LoginPage';
 import { PublicBadyApplyPage } from './pages/PublicBadyApplyPage';
@@ -13,8 +13,11 @@ import { LiveNowPage } from './pages/LiveNowPage';
 import { AllLiveDataPage } from './pages/AllLiveDataPage';
 import { MonthlyReportsPage } from './pages/MonthlyReportsPage';
 import { SuperAdminsPage } from './pages/SuperAdminsPage';
+import { StaffPage } from './pages/StaffPage';
+import { MonitorPage } from './pages/MonitorPage';
+import { CsSupportPage } from './pages/CsSupportPage';
 
-const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const ProtectedRoute: React.FC<{ children: React.ReactNode; roles?: PortalRole[] }> = ({ children, roles }) => {
   const { user, loading } = useAuth();
   if (loading) {
     return (
@@ -24,6 +27,9 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
     );
   }
   if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.role)) {
+    return <Navigate to="/dashboard" replace />;
+  }
   return <PortalLayout>{children}</PortalLayout>;
 };
 
@@ -38,20 +44,24 @@ export function App() {
 
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
 
-          <Route path="/bady/add" element={<ProtectedRoute><BadyPage mode="add" /></ProtectedRoute>} />
-          <Route path="/bady/view" element={<ProtectedRoute><BadyPage mode="view" /></ProtectedRoute>} />
+          <Route path="/bady/add" element={<ProtectedRoute roles={['admin', 'super_admin']}><BadyPage mode="add" /></ProtectedRoute>} />
+          <Route path="/bady/view" element={<ProtectedRoute roles={['admin', 'super_admin']}><BadyPage mode="view" /></ProtectedRoute>} />
 
-          <Route path="/agencies/add" element={<ProtectedRoute><AgenciesPage mode="add" /></ProtectedRoute>} />
-          <Route path="/agencies/view" element={<ProtectedRoute><AgenciesPage mode="view" /></ProtectedRoute>} />
+          <Route path="/agencies/add" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd']}><AgenciesPage mode="add" /></ProtectedRoute>} />
+          <Route path="/agencies/view" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd']}><AgenciesPage mode="view" /></ProtectedRoute>} />
 
-          <Route path="/hosts/add" element={<ProtectedRoute><HostsPage mode="add" /></ProtectedRoute>} />
-          <Route path="/hosts/view" element={<ProtectedRoute><HostsPage mode="view" /></ProtectedRoute>} />
+          <Route path="/hosts/add" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><HostsPage mode="add" /></ProtectedRoute>} />
+          <Route path="/hosts/view" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><HostsPage mode="view" /></ProtectedRoute>} />
 
-          <Route path="/live/now" element={<ProtectedRoute><LiveNowPage /></ProtectedRoute>} />
-          <Route path="/live/data" element={<ProtectedRoute><AllLiveDataPage dataType="all" title="Live Data & Beans" /></ProtectedRoute>} />
-          <Route path="/reports/monthly" element={<ProtectedRoute><MonthlyReportsPage /></ProtectedRoute>} />
+          <Route path="/live/now" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><LiveNowPage /></ProtectedRoute>} />
+          <Route path="/live/data" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><AllLiveDataPage dataType="all" title="Live Data & Beans" /></ProtectedRoute>} />
+          <Route path="/reports/monthly" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><MonthlyReportsPage /></ProtectedRoute>} />
 
-          <Route path="/super-admins" element={<ProtectedRoute><SuperAdminsPage /></ProtectedRoute>} />
+          <Route path="/monitor" element={<ProtectedRoute roles={['admin', 'super_admin', 'monitor']}><MonitorPage /></ProtectedRoute>} />
+          <Route path="/cs-support" element={<ProtectedRoute roles={['admin', 'super_admin', 'cs']}><CsSupportPage /></ProtectedRoute>} />
+          <Route path="/staff/monitor-cs" element={<ProtectedRoute roles={['admin', 'super_admin']}><StaffPage /></ProtectedRoute>} />
+
+          <Route path="/super-admins" element={<ProtectedRoute roles={['admin']}><SuperAdminsPage /></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

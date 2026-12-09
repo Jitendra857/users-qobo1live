@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Activity,
+  AlertTriangle,
   ArrowUpRight,
   BarChart3,
   Briefcase,
@@ -9,9 +10,13 @@ import {
   Check,
   Coins,
   Copy,
+  Eye,
+  Headphones,
+  HelpCircle,
   Mic,
   Radio,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   UserPlus,
@@ -36,22 +41,32 @@ export const DashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
+  const isOpsRole = user?.role === 'monitor' || user?.role === 'cs';
+
   const loadAll = async () => {
     setLoading(true);
     try {
       const year = new Date().getFullYear();
-      const [dashRes, monthRes, hostRes, agencyRes] = await Promise.all([
-        api.get('/dashboard'),
-        api.get('/reports/monthly', { params: { year } }).catch(() => ({ data: { data: [] } })),
-        api.get('/hosts', { params: { status: 'all' } }).catch(() => ({ data: { data: [] } })),
-        user?.role !== 'agency'
-          ? api.get('/agencies').catch(() => ({ data: { data: [] } }))
-          : Promise.resolve({ data: { data: [] } }),
-      ]);
-      setStats(dashRes.data.data || {});
-      setMonthly(monthRes.data.data || []);
-      setHosts(hostRes.data.data || []);
-      setAgencies(agencyRes.data.data || []);
+      if (isOpsRole) {
+        const dashRes = await api.get('/dashboard');
+        setStats(dashRes.data.data || {});
+        setMonthly([]);
+        setHosts([]);
+        setAgencies([]);
+      } else {
+        const [dashRes, monthRes, hostRes, agencyRes] = await Promise.all([
+          api.get('/dashboard'),
+          api.get('/reports/monthly', { params: { year } }).catch(() => ({ data: { data: [] } })),
+          api.get('/hosts', { params: { status: 'all' } }).catch(() => ({ data: { data: [] } })),
+          user?.role !== 'agency'
+            ? api.get('/agencies').catch(() => ({ data: { data: [] } }))
+            : Promise.resolve({ data: { data: [] } }),
+        ]);
+        setStats(dashRes.data.data || {});
+        setMonthly(monthRes.data.data || []);
+        setHosts(hostRes.data.data || []);
+        setAgencies(agencyRes.data.data || []);
+      }
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to load dashboard');
     } finally {
@@ -205,6 +220,108 @@ export const DashboardPage: React.FC = () => {
             to: '/live/data',
           },
         ];
+
+  if (isOpsRole) {
+    return (
+      <div>
+        <div className="dash-header-bar">
+          <div style={{ zIndex: 1 }}>
+            <div className="hero-pill">
+              <Sparkles size={12} /> {user?.role === 'monitor' ? 'Monitor ID Operations' : 'CS Support Operations'}
+            </div>
+            <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>
+              Welcome back, {user?.fullName || 'Staff'}
+            </h1>
+            <p style={{ fontSize: 13, opacity: 0.9, marginTop: 3 }}>
+              {user?.role === 'monitor'
+                ? 'Monitor live rooms, close rule-breaking streams, ban/unban users & resolve reports.'
+                : 'Resolve user unban help tickets, handle reports & check withdrawal status.'}
+            </p>
+          </div>
+          <div className="hero-actions">
+            {user?.role === 'monitor' ? (
+              <button className="btn btn-glass btn-sm" onClick={() => navigate('/monitor')}>
+                <Eye size={14} /> Open Monitor Desk
+              </button>
+            ) : (
+              <button className="btn btn-glass btn-sm" onClick={() => navigate('/cs-support')}>
+                <Headphones size={14} /> Open CS Help Desk
+              </button>
+            )}
+            <button className="btn btn-glass btn-sm" onClick={loadAll} disabled={loading}>
+              <RefreshCw size={14} /> Refresh
+            </button>
+          </div>
+        </div>
+
+        <div className="dash-kpi-grid">
+          <div className="dash-kpi-card" onClick={() => navigate(user?.role === 'monitor' ? '/monitor' : '/cs-support')}>
+            <div className="dash-kpi-top">
+              <div>
+                <div className="dash-kpi-title">Live Rooms Now</div>
+                <div className="dash-kpi-num" style={{ color: '#16a34a' }}>{loading ? '...' : stats?.activeLiveNow ?? 0}</div>
+              </div>
+              <div className="pastel-icon-pill" style={{ background: '#dcfce7', color: '#15803d' }}>
+                <Radio size={20} />
+              </div>
+            </div>
+            <div className="dash-kpi-footer">
+              <span>Active video &amp; voice rooms</span>
+              <ArrowUpRight size={14} />
+            </div>
+          </div>
+
+          <div className="dash-kpi-card" onClick={() => navigate(user?.role === 'monitor' ? '/monitor' : '/cs-support')}>
+            <div className="dash-kpi-top">
+              <div>
+                <div className="dash-kpi-title">Pending Room Reports</div>
+                <div className="dash-kpi-num" style={{ color: '#d97706' }}>{loading ? '...' : stats?.openReportsCount ?? 0}</div>
+              </div>
+              <div className="pastel-icon-pill" style={{ background: '#fef3c7', color: '#b45309' }}>
+                <AlertTriangle size={20} />
+              </div>
+            </div>
+            <div className="dash-kpi-footer">
+              <span>Review &amp; resolve alerts</span>
+              <ArrowUpRight size={14} />
+            </div>
+          </div>
+
+          <div className="dash-kpi-card" onClick={() => navigate(user?.role === 'cs' ? '/cs-support' : '/monitor')}>
+            <div className="dash-kpi-top">
+              <div>
+                <div className="dash-kpi-title">Open Help Tickets</div>
+                <div className="dash-kpi-num" style={{ color: 'var(--accent)' }}>{loading ? '...' : stats?.openTicketsCount ?? 0}</div>
+              </div>
+              <div className="pastel-icon-pill" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+                <HelpCircle size={20} />
+              </div>
+            </div>
+            <div className="dash-kpi-footer">
+              <span>Account unban requests</span>
+              <ArrowUpRight size={14} />
+            </div>
+          </div>
+
+          <div className="dash-kpi-card" onClick={() => navigate(user?.role === 'monitor' ? '/monitor' : '/cs-support')}>
+            <div className="dash-kpi-top">
+              <div>
+                <div className="dash-kpi-title">Scoped Agencies / Hosts</div>
+                <div className="dash-kpi-num">{loading ? '...' : `${stats?.totalAgencies ?? 0} / ${stats?.totalHosts ?? 0}`}</div>
+              </div>
+              <div className="pastel-icon-pill" style={{ background: '#dbeafe', color: '#1d4ed8' }}>
+                <ShieldCheck size={20} />
+              </div>
+            </div>
+            <div className="dash-kpi-footer">
+              <span>Strict team scope enforced</span>
+              <ArrowUpRight size={14} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

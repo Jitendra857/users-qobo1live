@@ -7,12 +7,15 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronUp,
+  Eye,
+  Headphones,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
   Radio,
   Shield,
+  ShieldAlert,
   Sun,
   UserCheck,
   UserPlus,
@@ -34,6 +37,8 @@ const ROLE_LABELS: Record<PortalRole, string> = {
   super_admin: 'Super Admin',
   bd: 'Bady (BD)',
   agency: 'Agency',
+  monitor: 'Monitor ID',
+  cs: 'CS Support',
 };
 
 export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -89,6 +94,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
     {
       label: 'Hosts',
       icon: <Users size={18} />,
+      roles: ['admin', 'super_admin', 'bd', 'agency'],
       children: [
         { label: 'Add Host', path: '/hosts/add', icon: <UserPlus size={15} /> },
         { label: 'My Hosts', path: '/hosts/view', icon: <UserCheck size={15} /> },
@@ -97,11 +103,30 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
     {
       label: 'Live Tracking',
       icon: <Activity size={18} />,
+      roles: ['admin', 'super_admin', 'bd', 'agency'],
       children: [
         { label: 'Live Now', path: '/live/now', icon: <Radio size={15} /> },
         { label: 'Live Data & Beans', path: '/live/data', icon: <Activity size={15} /> },
         { label: 'Monthly Reports', path: '/reports/monthly', icon: <CalendarDays size={15} /> },
       ],
+    },
+    {
+      label: 'Monitor Desk',
+      path: '/monitor',
+      icon: <Eye size={18} />,
+      roles: ['admin', 'super_admin', 'monitor'],
+    },
+    {
+      label: 'CS Help Desk',
+      path: '/cs-support',
+      icon: <Headphones size={18} />,
+      roles: ['admin', 'super_admin', 'cs'],
+    },
+    {
+      label: 'Monitor & CS Staff',
+      path: '/staff/monitor-cs',
+      icon: <ShieldAlert size={18} />,
+      roles: ['admin', 'super_admin'],
     },
     {
       label: 'Super Admins',
@@ -277,6 +302,10 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 ? 'Your Badys, Agencies & Hosts'
                 : user.role === 'bd'
                 ? 'Your added Agencies & Hosts'
+                : user.role === 'monitor'
+                ? 'Live rooms surveillance & user safety'
+                : user.role === 'cs'
+                ? 'Help tickets, unbans & payouts view'
                 : `Only Agency ${user.agencyCode || ''} Hosts`}
             </div>
           </div>
