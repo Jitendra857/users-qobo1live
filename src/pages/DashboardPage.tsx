@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Activity,
+  Briefcase,
   Building2,
   Clock,
+  Copy,
   Mic,
   Radio,
   RefreshCw,
@@ -40,11 +42,35 @@ export const DashboardPage: React.FC = () => {
     loadStats();
   }, []);
 
+  const copyBadyLink = () => {
+    const link = `${window.location.origin}/bady-apply?ref=${encodeURIComponent(user?.id || '')}`;
+    navigator.clipboard.writeText(link);
+    toast.success('Bady hiring share link copied!');
+  };
+
   const cards = [
+    ...(user?.role === 'admin' || user?.role === 'super_admin'
+      ? [
+          {
+            label: 'Active Badys',
+            value: stats?.activeBadys ?? 0,
+            tone: 'pastel-lavender',
+            icon: <Briefcase size={21} />,
+            to: '/bady/view',
+          },
+          {
+            label: 'Pending Bady Requests',
+            value: stats?.pendingBadys ?? 0,
+            tone: 'pastel-amber',
+            icon: <Clock size={21} />,
+            to: '/bady/view',
+          },
+        ]
+      : []),
     ...(user?.role !== 'agency'
       ? [
           {
-            label: user?.role === 'super_admin' ? 'My Agencies' : 'Total Agencies',
+            label: user?.role === 'admin' ? 'Total Agencies' : 'My Agencies',
             value: stats?.totalAgencies ?? 0,
             tone: 'pastel-mint',
             icon: <Building2 size={21} />,
@@ -120,12 +146,24 @@ export const DashboardPage: React.FC = () => {
           <p style={{ fontSize: 13.5, opacity: 0.9, marginTop: 4 }}>
             {user?.role === 'agency'
               ? `Manage your Agency (${user.agencyCode || '-'}) hosts and track live performance.`
-              : 'Manage your agencies, onboard hosts, and track live streaming performance.'}
+              : user?.role === 'bd'
+              ? 'Add Agencies under your Bady account and track your hosts.'
+              : 'Hire Badys (manual or via share link), manage Agencies, and track Hosts.'}
           </p>
         </div>
 
         <div className="hero-actions">
           {(user?.role === 'admin' || user?.role === 'super_admin') && (
+            <>
+              <button className="btn btn-glass btn-sm" onClick={() => navigate('/bady/add')}>
+                <UserPlus size={14} /> Add Bady
+              </button>
+              <button className="btn btn-glass btn-sm" onClick={copyBadyLink}>
+                <Copy size={14} /> Share Bady Link
+              </button>
+            </>
+          )}
+          {user?.role !== 'agency' && (
             <button className="btn btn-glass btn-sm" onClick={() => navigate('/agencies/add')}>
               <UserPlus size={14} /> Add Agency
             </button>

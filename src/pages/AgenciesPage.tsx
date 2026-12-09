@@ -3,15 +3,19 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Building2, Plus, Search, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, resolveMediaUrl } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [agencies, setAgencies] = useState<any[]>([]);
+  const [badyList, setBadyList] = useState<any[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [form, setForm] = useState({
+    badyId: '',
     agencyName: '',
     agencyHolderName: '',
     magicId: '',
@@ -50,7 +54,11 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
   };
 
   useEffect(() => {
-    if (mode === 'view') loadAgencies();
+    if (mode === 'view') {
+      loadAgencies();
+    } else if (user?.role === 'super_admin' || user?.role === 'admin') {
+      api.get('/badys', { params: { status: 'approved' } }).then((res) => setBadyList(res.data.data || [])).catch(() => {});
+    }
   }, [mode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -85,7 +93,11 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
         <div className="page-header">
           <div>
             <h1 className="page-title">Add Agency</h1>
-            <p className="page-subtitle">Directly create a new Agency under your Super Admin account</p>
+            <p className="page-subtitle">
+              {user?.role === 'bd'
+                ? 'Create a new Agency linked to your Bady account'
+                : 'Add a new Agency directly or assign it under an approved Bady'}
+            </p>
           </div>
           <button className="btn btn-outline" onClick={() => navigate('/agencies/view')}>
             <ArrowLeft size={15} /> Back
@@ -95,6 +107,17 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
         <form className="card" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="section-heading">1. Agency Details &amp; Login Credentials</div>
           <div className="form-grid">
+            {(user?.role === 'super_admin' || user?.role === 'admin') && (
+              <div className="field-group">
+                <label className="field-label">Assign to Bady (Optional)</label>
+                <select className="select" value={form.badyId} onChange={(e) => setForm({ ...form, badyId: e.target.value })}>
+                  <option value="">-- Direct under Super Admin --</option>
+                  {badyList.map((b) => (
+                    <option key={b.id} value={b.id}>{b.fullName} ({b.phone || b.username})</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="field-group">
               <label className="field-label">Agency Name *</label>
               <input className="input" required value={form.agencyName} onChange={(e) => setForm({ ...form, agencyName: e.target.value })} placeholder="e.g. Royal Star Agency" />
@@ -236,7 +259,9 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
                       <span className="avatar-dot">{(a.name || 'A').slice(0, 1).toUpperCase()}</span>
                       <div>
                         <div style={{ fontWeight: 600 }}>{a.name}</div>
-                        <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{a.superAdminName}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                          {a.badyName && a.badyName !== '-' ? `Bady: ${a.badyName}` : `SA: ${a.superAdminName}`}
+                        </div>
                       </div>
                     </div>
                   </td>

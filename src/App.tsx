@@ -4,7 +4,9 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PortalLayout } from './components/PortalLayout';
 import { LoginPage } from './pages/LoginPage';
+import { PublicBadyApplyPage } from './pages/PublicBadyApplyPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { BadyPage } from './pages/BadyPage';
 import { AgenciesPage } from './pages/AgenciesPage';
 import { HostsPage } from './pages/HostsPage';
 import { LiveNowPage } from './pages/LiveNowPage';
@@ -32,8 +34,13 @@ export function App() {
         <Toaster position="top-right" />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/bady-apply" element={<PublicBadyApplyPage />} />
 
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+
+          <Route path="/bady/add" element={<ProtectedRoute><BadyPage mode="add" /></ProtectedRoute>} />
+          <Route path="/bady/view" element={<ProtectedRoute><BadyPage mode="view" /></ProtectedRoute>} />
+
           <Route path="/agencies/add" element={<ProtectedRoute><AgenciesPage mode="add" /></ProtectedRoute>} />
           <Route path="/agencies/view" element={<ProtectedRoute><AgenciesPage mode="view" /></ProtectedRoute>} />
 

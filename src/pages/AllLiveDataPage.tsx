@@ -207,7 +207,7 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
               <th>Host</th>
               <th>Country</th>
               <th>Agency</th>
-              <th>Super Admin</th>
+              <th>Bady / Super Admin</th>
               <th>Join Date</th>
               <th>Live Time</th>
               <th>Days</th>
@@ -243,7 +243,10 @@ export const AllLiveDataPage: React.FC<AllLiveDataPageProps> = ({ dataType, titl
                     <div style={{ fontWeight: 600 }}>{r.agencyName}</div>
                     <span className="id-chip" style={{ marginTop: 2 }}>{r.agencyCode}</span>
                   </td>
-                  <td>{r.superAdminName || '-'}</td>
+                  <td>
+                    <div style={{ fontSize: 12.5 }}>Bady: <strong>{r.badyName || '-'}</strong></div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>SA: {r.superAdminName || '-'}</div>
+                  </td>
                   <td>{new Date(r.joinDate).toLocaleDateString('en-GB')}</td>
                   <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>{r.timeFormatted}</td>
                   <td><span className="badge badge-indigo">{r.days}d</span></td>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  Briefcase,
   Building2,
   CalendarDays,
   ChevronDown,
@@ -31,6 +32,7 @@ interface MenuItem {
 const ROLE_LABELS: Record<PortalRole, string> = {
   admin: 'Admin',
   super_admin: 'Super Admin',
+  bd: 'Bady (BD)',
   agency: 'Agency',
 };
 
@@ -43,6 +45,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
+    'Bady Hiring': true,
     Agencies: true,
     Hosts: true,
     'Live Tracking': true,
@@ -66,9 +69,18 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const menu: MenuItem[] = [
     { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18} /> },
     {
+      label: 'Bady Hiring',
+      icon: <Briefcase size={18} />,
+      roles: ['admin', 'super_admin'],
+      children: [
+        { label: 'Add Bady', path: '/bady/add', icon: <UserPlus size={15} /> },
+        { label: 'My Badys', path: '/bady/view', icon: <Users size={15} /> },
+      ],
+    },
+    {
       label: 'Agencies',
       icon: <Building2 size={18} />,
-      roles: ['admin', 'super_admin'],
+      roles: ['admin', 'super_admin', 'bd'],
       children: [
         { label: 'Add Agency', path: '/agencies/add', icon: <UserPlus size={15} /> },
         { label: 'My Agencies', path: '/agencies/view', icon: <Building2 size={15} /> },
@@ -273,9 +285,11 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
             </div>
             <div style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }}>
               {user.role === 'admin'
-                ? 'Full partner & agency tracking'
+                ? 'Full partner hierarchy tracking'
                 : user.role === 'super_admin'
-                ? 'Only your added Agencies & Hosts'
+                ? 'Your Badys, Agencies & Hosts'
+                : user.role === 'bd'
+                ? 'Your added Agencies & Hosts'
                 : `Only Agency ${user.agencyCode || ''} Hosts`}
             </div>
           </div>
