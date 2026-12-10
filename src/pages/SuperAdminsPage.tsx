@@ -48,7 +48,7 @@ export const SuperAdminsPage: React.FC = () => {
         country: form.country,
         password: form.password,
       });
-      toast.success('Super Admin created! They can log in with Mobile OTP or Email/Password.');
+      toast.success('Super Admin created! They can log in with their mobile number (OTP or Password).');
       setForm({ fullName: '', phone: '', email: '', country: 'India', password: '', confirmPassword: '' });
       load();
     } catch (err: any) {

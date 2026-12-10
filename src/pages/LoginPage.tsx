@@ -17,8 +17,8 @@ export const LoginPage: React.FC = () => {
   const [digits, setDigits] = useState(['', '', '', '']);
   const [resendTimer, setResendTimer] = useState(0);
 
-  // Username/Password fallback state (no captcha)
-  const [username, setUsername] = useState('');
+  // Mobile + Password login state (no email / captcha)
+  const [loginPhone, setLoginPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
 
@@ -95,9 +95,14 @@ export const LoginPage: React.FC = () => {
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    const digitsOnly = loginPhone.replace(/\D/g, '');
+    if (loginPhone.includes('@') || /[a-zA-Z]/.test(loginPhone) || digitsOnly.length < 7) {
+      toast.error('Please enter your registered mobile number only (email login is disabled)');
+      return;
+    }
     setSubmitting(true);
     try {
-      const res = await api.post('/auth/login', { username, password });
+      const res = await api.post('/auth/login', { phone: loginPhone.trim(), password });
       setSession(res.data.data.token, res.data.data.user);
       toast.success('Logged-in Successfully');
       navigate('/dashboard', { replace: true });
@@ -119,7 +124,7 @@ export const LoginPage: React.FC = () => {
         </div>
         <h1 style={{ fontSize: 22, fontWeight: 800 }}>Qobo1live</h1>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
-          Admin, Super Admin &amp; Agency Partner Portal
+          Partner, Bady, Agency, Monitor &amp; CS Portal
         </p>
       </div>
 
@@ -129,7 +134,7 @@ export const LoginPage: React.FC = () => {
           <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
             {mode === 'otp'
               ? 'Sign in with your registered mobile number & OTP'
-              : 'Sign in with your username & password'}
+              : 'Sign in with your registered mobile number & password'}
           </p>
         </div>
 
@@ -240,12 +245,14 @@ export const LoginPage: React.FC = () => {
         ) : (
           <form onSubmit={handlePasswordLogin} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="field-group">
-              <label className="field-label">Username / Email</label>
+              <label className="field-label">Registered Mobile Number</label>
               <input
                 className="input"
-                placeholder="Enter your username or email"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                type="tel"
+                inputMode="tel"
+                placeholder="Enter mobile number (e.g. 9876543210)"
+                value={loginPhone}
+                onChange={(e) => setLoginPhone(e.target.value)}
                 required
               />
             </div>
