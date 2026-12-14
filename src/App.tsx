@@ -5,6 +5,7 @@ import { AuthProvider, PortalRole, useAuth } from './context/AuthContext';
 import { PortalLayout } from './components/PortalLayout';
 import { LoginPage } from './pages/LoginPage';
 import { PublicBadyApplyPage } from './pages/PublicBadyApplyPage';
+import { PublicSuperAdminApplyPage } from './pages/PublicSuperAdminApplyPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { BadyPage } from './pages/BadyPage';
 import { AgenciesPage } from './pages/AgenciesPage';
@@ -41,6 +42,8 @@ export function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/bady-apply" element={<PublicBadyApplyPage />} />
+          <Route path="/apply-super-admin" element={<PublicSuperAdminApplyPage />} />
+          <Route path="/super-admin-apply" element={<PublicSuperAdminApplyPage />} />
 
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
 

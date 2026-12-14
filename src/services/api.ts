@@ -36,7 +36,8 @@ api.interceptors.response.use(
     if (err.response?.status === 401 && !err.config?.url?.includes('/auth/login')) {
       localStorage.removeItem('bdm_portal_token');
       localStorage.removeItem('bdm_portal_user');
-      if (window.location.pathname !== '/login' && window.location.pathname !== '/hiring') {
+      const publicPaths = ['/login', '/hiring', '/bady-apply', '/apply-super-admin', '/super-admin-apply'];
+      if (!publicPaths.includes(window.location.pathname)) {
         window.location.href = '/login';
       }
     }
