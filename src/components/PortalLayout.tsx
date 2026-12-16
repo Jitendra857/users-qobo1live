@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  ArrowLeftRight,
   Briefcase,
   Building2,
   CalendarDays,
@@ -20,6 +21,7 @@ import {
   UserCheck,
   UserPlus,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { PortalRole, useAuth } from '../context/AuthContext';
@@ -109,6 +111,18 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
         { label: 'Live Data & Beans', path: '/live/data', icon: <Activity size={15} /> },
         { label: 'Monthly Reports', path: '/reports/monthly', icon: <CalendarDays size={15} /> },
       ],
+    },
+    {
+      label: 'Withdrawals',
+      path: '/withdrawals',
+      icon: <Wallet size={18} />,
+      roles: ['admin', 'super_admin', 'bd', 'agency'],
+    },
+    {
+      label: 'Transactions',
+      path: '/transactions',
+      icon: <ArrowLeftRight size={18} />,
+      roles: ['admin', 'super_admin', 'agency'],
     },
     {
       label: 'Monitor Desk',

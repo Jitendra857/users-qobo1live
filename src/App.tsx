@@ -17,6 +17,8 @@ import { SuperAdminsPage } from './pages/SuperAdminsPage';
 import { StaffPage } from './pages/StaffPage';
 import { MonitorPage } from './pages/MonitorPage';
 import { CsSupportPage } from './pages/CsSupportPage';
+import { WithdrawalsPage } from './pages/WithdrawalsPage';
+import { TransactionsPage } from './pages/TransactionsPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; roles?: PortalRole[] }> = ({ children, roles }) => {
   const { user, loading } = useAuth();
@@ -59,6 +61,9 @@ export function App() {
           <Route path="/live/now" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><LiveNowPage /></ProtectedRoute>} />
           <Route path="/live/data" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><AllLiveDataPage dataType="all" title="Live Data & Beans" /></ProtectedRoute>} />
           <Route path="/reports/monthly" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><MonthlyReportsPage /></ProtectedRoute>} />
+
+          <Route path="/withdrawals" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency', 'cs']}><WithdrawalsPage /></ProtectedRoute>} />
+          <Route path="/transactions" element={<ProtectedRoute roles={['admin', 'super_admin', 'agency']}><TransactionsPage /></ProtectedRoute>} />
 
           <Route path="/monitor" element={<ProtectedRoute roles={['admin', 'super_admin', 'monitor']}><MonitorPage /></ProtectedRoute>} />
           <Route path="/cs-support" element={<ProtectedRoute roles={['admin', 'super_admin', 'cs']}><CsSupportPage /></ProtectedRoute>} />
