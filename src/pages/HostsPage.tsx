@@ -23,6 +23,7 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
     whatsapp: '',
     country: 'India',
     agencyCode: user?.agencyCode || '',
+    password: '',
   });
 
   const loadHosts = async (query = search) => {
@@ -81,10 +82,19 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
 
   const handleAddHost = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.userId.trim() && !form.whatsapp.trim()) {
+      toast.error('Please select an existing app user OR enter Host Mobile Number');
+      return;
+    }
     setLoading(true);
     try {
-      await api.post('/hosts/add', form);
-      toast.success('Host added to agency successfully!');
+      const res = await api.post('/hosts/add', form);
+      const added = res.data?.data;
+      toast.success(
+        added?.magicId
+          ? `Host added! Magic ID: ${added.magicId} — Host can log into Mobile App using their Mobile Number${added.hasPassword ? ' & Password or OTP' : ' & OTP'}.`
+          : 'Host added to agency successfully!'
+      );
       navigate('/hosts/view');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to add host');
@@ -176,7 +186,26 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
         <form className="card" onSubmit={handleAddHost} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="section-heading">
             <span className="section-step-dot">2</span>
-            Host Details
+            Host Details &amp; Mobile App Login
+          </div>
+          <div
+            style={{
+              padding: '10px 14px',
+              borderRadius: 12,
+              background: form.userId ? 'rgba(22, 163, 74, 0.08)' : 'var(--accent-soft)',
+              border: `1px solid ${form.userId ? 'rgba(22, 163, 74, 0.25)' : 'rgba(79, 70, 229, 0.22)'}`,
+              fontSize: 12.5,
+            }}
+          >
+            {form.userId ? (
+              <span>
+                <strong>Existing App User Selected ({form.userId}):</strong> Host will log into the Mobile App using their existing app credentials (OTP / Password / Google). Password below is not needed.
+              </span>
+            ) : (
+              <span>
+                <strong>New Host (Not selected above):</strong> Enter Host Mobile Number &amp; optional Mobile App Password below — a Mobile App Host account will be created automatically so they can log into the app right away.
+              </span>
+            )}
           </div>
           <div className="form-grid">
             {user?.role !== 'agency' && (
@@ -217,12 +246,15 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
               />
             </div>
             <div className="field-group">
-              <label className="field-label">WhatsApp / Phone</label>
+              <label className="field-label">
+                Mobile Number / WhatsApp {!form.userId ? '*' : '(Optional)'}
+              </label>
               <input
                 className="input"
+                required={!form.userId}
                 value={form.whatsapp}
                 onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-                placeholder="+91 ..."
+                placeholder="10-digit mobile number for Mobile App login"
               />
             </div>
             <div className="field-group">
@@ -233,6 +265,18 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
               />
             </div>
+            {!form.userId && (
+              <div className="field-group">
+                <label className="field-label">Mobile App Password (Optional)</label>
+                <input
+                  className="input"
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="Set password for Mobile App login (or leave blank for OTP)"
+                />
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
