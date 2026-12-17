@@ -40,7 +40,7 @@ export const LoginPage: React.FC = () => {
       setOtpSent(true);
       setDigits(['', '', '', '']);
       setResendTimer(45);
-      toast.success('OTP ready — enter 4-digit OTP to continue');
+      toast.success('OTP sent to your mobile number');
       setTimeout(() => otpRefs.current[0]?.focus(), 80);
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to send OTP');
