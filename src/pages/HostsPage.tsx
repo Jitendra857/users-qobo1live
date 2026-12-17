@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Clock, Plus, Search, UserCheck, UserPlus, UserX, Users, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Eye, EyeOff, Plus, Search, UserCheck, UserPlus, UserX, Users, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -17,6 +17,7 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupResults, setLookupResults] = useState<any[]>([]);
   const [agencies, setAgencies] = useState<any[]>([]);
+  const [showPass, setShowPass] = useState(false);
   const [form, setForm] = useState({
     userId: '',
     hostName: '',
@@ -199,11 +200,11 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
           >
             {form.userId ? (
               <span>
-                <strong>Existing App User Selected ({form.userId}):</strong> Host will log into the Mobile App using their existing app credentials (OTP / Password / Google). Password below is not needed.
+                <strong>Existing App User Selected ({form.userId}):</strong> Host can log into the Mobile App using their existing login — or enter a Password below if you want to set/reset their Mobile App password.
               </span>
             ) : (
               <span>
-                <strong>New Host (Not selected above):</strong> Enter Host Mobile Number &amp; optional Mobile App Password below — a Mobile App Host account will be created automatically so they can log into the app right away.
+                <strong>Manual Host Creation:</strong> Enter Host Mobile Number &amp; Mobile App Password below so the Host can immediately log into the Mobile App using Phone + Password or OTP.
               </span>
             )}
           </div>
@@ -265,18 +266,37 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
               />
             </div>
-            {!form.userId && (
-              <div className="field-group">
-                <label className="field-label">Mobile App Password (Optional)</label>
+            <div className="field-group">
+              <label className="field-label">
+                Mobile App Password {form.userId ? '(Optional)' : '(Recommended)'}
+              </label>
+              <div style={{ position: 'relative' }}>
                 <input
                   className="input"
-                  type="password"
+                  type={showPass ? 'text' : 'password'}
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="Set password for Mobile App login (or leave blank for OTP)"
+                  placeholder="Set password for Mobile App login"
+                  style={{ paddingRight: 40 }}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((v) => !v)}
+                  style={{
+                    position: 'absolute',
+                    right: 10,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {showPass ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
               </div>
-            )}
+            </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
