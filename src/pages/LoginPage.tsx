@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Phone } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Phone } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -9,11 +9,19 @@ export const LoginPage: React.FC = () => {
   const { setSession, user } = useAuth();
   const navigate = useNavigate();
 
-  // Mobile OTP-only login state
+  const [mode, setMode] = useState<'otp' | 'password'>('otp');
+
+  // Mobile OTP state
   const [phone, setPhone] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [digits, setDigits] = useState(['', '', '', '']);
   const [resendTimer, setResendTimer] = useState(0);
+
+  // Mobile Number / Email ID + Password state (for out-of-country & password login)
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -31,7 +39,7 @@ export const LoginPage: React.FC = () => {
     if (e) e.preventDefault();
     const digitsOnly = phone.replace(/\D/g, '');
     if (phone.includes('@') || /[a-zA-Z]/.test(phone) || digitsOnly.length < 7) {
-      toast.error('Please enter your registered mobile number');
+      toast.error('Please enter a valid mobile number for OTP (or use Email / Password tab)');
       return;
     }
     setSubmitting(true);
@@ -86,6 +94,28 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!identifier.trim() || !password) {
+      toast.error('Please enter your Mobile Number / Email ID and Password');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await api.post('/auth/login', {
+        identifier: identifier.trim(),
+        password,
+      });
+      setSession(res.data.data.token, res.data.data.user);
+      toast.success('Logged-in Successfully');
+      navigate('/dashboard', { replace: true });
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Invalid credentials');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="login-page">
       <div style={{ textAlign: 'center', marginBottom: 20 }}>
@@ -102,88 +132,168 @@ export const LoginPage: React.FC = () => {
       </div>
 
       <div className="login-card">
-        <div style={{ textAlign: 'center', marginBottom: 18 }}>
-          <div className="role-pill" style={{ marginBottom: 10 }}>
-            <Phone size={12} /> Mobile OTP Login Only
-          </div>
+        <div style={{ textAlign: 'center', marginBottom: 16 }}>
           <h2 style={{ fontSize: 19, fontWeight: 700 }}>Welcome back</h2>
           <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-            Sign in with your registered mobile number &amp; 4-digit OTP
+            {mode === 'otp'
+              ? 'Sign in with your registered mobile number & OTP'
+              : 'Sign in with your Mobile Number / Email ID & Password'}
           </p>
         </div>
 
-        {!otpSent ? (
-          <form onSubmit={handleSendOtp} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 8,
+            marginBottom: 16,
+            padding: 4,
+            borderRadius: 12,
+            background: 'var(--bg-input)',
+            border: '1px solid var(--border-color)',
+          }}
+        >
+          <button
+            type="button"
+            className={`btn btn-sm ${mode === 'otp' ? 'btn-primary' : ''}`}
+            style={mode !== 'otp' ? { background: 'transparent', border: 'none' } : undefined}
+            onClick={() => setMode('otp')}
+          >
+            <Phone size={14} /> Mobile OTP
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${mode === 'password' ? 'btn-primary' : ''}`}
+            style={mode !== 'password' ? { background: 'transparent', border: 'none' } : undefined}
+            onClick={() => setMode('password')}
+          >
+            <KeyRound size={14} /> Email / Password
+          </button>
+        </div>
+
+        {mode === 'otp' ? (
+          !otpSent ? (
+            <form onSubmit={handleSendOtp} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="field-group">
+                <label className="field-label">Registered Mobile Number</label>
+                <input
+                  className="input"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="Enter mobile number (e.g. 9876543210)"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  required
+                />
+              </div>
+
+              <button className="btn btn-primary" type="submit" disabled={submitting} style={{ height: 44 }}>
+                <Phone size={15} /> {submitting ? 'Sending OTP...' : 'Send OTP'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', textAlign: 'center' }}>
+                Enter the 4-digit OTP sent to <strong>{phone}</strong>
+              </div>
+
+              <div className="captcha-boxes">
+                {digits.map((d, idx) => (
+                  <input
+                    key={idx}
+                    ref={(el) => {
+                      otpRefs.current[idx] = el;
+                    }}
+                    className="captcha-digit"
+                    inputMode="numeric"
+                    maxLength={1}
+                    value={d}
+                    onChange={(e) => handleDigitChange(idx, e.target.value)}
+                    onKeyDown={(e) => handleDigitKeyDown(idx, e)}
+                  />
+                ))}
+              </div>
+
+              <button className="btn btn-primary" type="submit" disabled={submitting} style={{ height: 44 }}>
+                {submitting ? 'Verifying...' : 'Verify & Login'}
+              </button>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpSent(false);
+                    setDigits(['', '', '', '']);
+                  }}
+                  style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600 }}
+                >
+                  Change Number
+                </button>
+                <button
+                  type="button"
+                  disabled={resendTimer > 0 || submitting}
+                  onClick={() => handleSendOtp()}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: resendTimer > 0 ? 'var(--text-secondary)' : 'var(--accent)',
+                    cursor: resendTimer > 0 ? 'default' : 'pointer',
+                    fontWeight: 600,
+                  }}
+                >
+                  {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend OTP'}
+                </button>
+              </div>
+            </form>
+          )
+        ) : (
+          <form onSubmit={handlePasswordLogin} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="field-group">
-              <label className="field-label">Registered Mobile Number</label>
+              <label className="field-label">Mobile Number or Email ID</label>
               <input
                 className="input"
-                type="tel"
-                inputMode="tel"
-                placeholder="Enter mobile number (e.g. 9876543210)"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                type="text"
+                placeholder="Enter registered mobile number or email ID"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
                 required
               />
             </div>
 
-            <button className="btn btn-primary" type="submit" disabled={submitting} style={{ height: 44 }}>
-              <Phone size={15} /> {submitting ? 'Sending OTP...' : 'Send OTP'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)', textAlign: 'center' }}>
-              Enter the 4-digit OTP for <strong>{phone}</strong>
-            </div>
-
-            <div className="captcha-boxes">
-              {digits.map((d, idx) => (
+            <div className="field-group">
+              <label className="field-label">Password</label>
+              <div style={{ position: 'relative' }}>
                 <input
-                  key={idx}
-                  ref={(el) => {
-                    otpRefs.current[idx] = el;
-                  }}
-                  className="captcha-digit"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={d}
-                  onChange={(e) => handleDigitChange(idx, e.target.value)}
-                  onKeyDown={(e) => handleDigitKeyDown(idx, e)}
+                  className="input"
+                  type={showPass ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  style={{ paddingRight: 40 }}
                 />
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setShowPass((v) => !v)}
+                  style={{
+                    position: 'absolute',
+                    right: 10,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
 
-            <button className="btn btn-primary" type="submit" disabled={submitting} style={{ height: 44 }}>
-              {submitting ? 'Verifying...' : 'Verify & Login'}
+            <button className="btn btn-primary" type="submit" disabled={submitting} style={{ marginTop: 4, height: 44 }}>
+              <KeyRound size={15} /> {submitting ? 'Logging in...' : 'Login with Password'}
             </button>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setOtpSent(false);
-                  setDigits(['', '', '', '']);
-                }}
-                style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600 }}
-              >
-                Change Number
-              </button>
-              <button
-                type="button"
-                disabled={resendTimer > 0 || submitting}
-                onClick={() => handleSendOtp()}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: resendTimer > 0 ? 'var(--text-secondary)' : 'var(--accent)',
-                  cursor: resendTimer > 0 ? 'default' : 'pointer',
-                  fontWeight: 600,
-                }}
-              >
-                {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend OTP'}
-              </button>
-            </div>
           </form>
         )}
       </div>
