@@ -21,7 +21,7 @@ WHERE LOWER(TRIM("role")) = 'super_admin';
 COMMIT;
 
 -- Verification query (check converted Official Users):
-SELECT "id", "name", "email", "phone", "role", "status", "parentId"
+SELECT "id", "fullName", "email", "phone", "role", "status", "parentId"
 FROM "bdm_portal_members"
 WHERE "role" IN ('official', 'super_admin')
 ORDER BY "createdAt" ASC;
