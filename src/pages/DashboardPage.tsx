@@ -40,6 +40,7 @@ export const DashboardPage: React.FC = () => {
   const [chartMetric, setChartMetric] = useState<'hours' | 'active' | 'talent'>('hours');
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [copiedSa, setCopiedSa] = useState(false);
 
   const isOpsRole = user?.role === 'monitor' || user?.role === 'cs';
 
@@ -84,6 +85,14 @@ export const DashboardPage: React.FC = () => {
     setCopied(true);
     toast.success('Bady hiring share link copied!');
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const copySuperAdminLink = () => {
+    const link = `${window.location.origin}/super-admin-apply?ref=${encodeURIComponent(user?.id || '')}`;
+    navigator.clipboard.writeText(link);
+    setCopiedSa(true);
+    toast.success('Super Admin hiring share link copied!');
+    setTimeout(() => setCopiedSa(false), 2000);
   };
 
   // Compute Revenue & Analytics metrics from real scoped records
@@ -347,9 +356,15 @@ export const DashboardPage: React.FC = () => {
 
         <div className="hero-actions">
           {(user?.role === 'admin' || user?.role === 'official') && (
-            <button className="btn btn-glass btn-sm" onClick={() => navigate('/super-admins')}>
-              <ShieldCheck size={14} /> Add Super Admin
-            </button>
+            <>
+              <button className="btn btn-glass btn-sm" onClick={() => navigate('/super-admins')}>
+                <ShieldCheck size={14} /> Add Super Admin
+              </button>
+              <button className="btn btn-glass btn-sm" onClick={copySuperAdminLink}>
+                {copiedSa ? <Check size={14} /> : <Copy size={14} />}
+                {copiedSa ? 'SA Link Copied' : 'Share Super Admin Link'}
+              </button>
+            </>
           )}
           {isHierarchyLeader && (
             <>
