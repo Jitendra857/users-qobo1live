@@ -36,6 +36,7 @@ interface MenuItem {
 
 const ROLE_LABELS: Record<PortalRole, string> = {
   admin: 'Admin',
+  official: 'Official User',
   super_admin: 'Super Admin',
   bd: 'Bady (BD)',
   agency: 'Agency',
@@ -76,9 +77,15 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const menu: MenuItem[] = [
     { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18} /> },
     {
+      label: 'Super Admins',
+      path: '/super-admins',
+      icon: <Shield size={18} />,
+      roles: ['admin', 'official'],
+    },
+    {
       label: 'Bady Hiring',
       icon: <Briefcase size={18} />,
-      roles: ['admin', 'super_admin'],
+      roles: ['admin', 'official', 'super_admin'],
       children: [
         { label: 'Add Bady', path: '/bady/add', icon: <UserPlus size={15} /> },
         { label: 'My Badys', path: '/bady/view', icon: <Users size={15} /> },
@@ -87,7 +94,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
     {
       label: 'Agencies',
       icon: <Building2 size={18} />,
-      roles: ['admin', 'super_admin', 'bd'],
+      roles: ['admin', 'official', 'super_admin', 'bd'],
       children: [
         { label: 'Add Agency', path: '/agencies/add', icon: <UserPlus size={15} /> },
         { label: 'My Agencies', path: '/agencies/view', icon: <Building2 size={15} /> },
@@ -96,16 +103,16 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
     {
       label: 'Hosts',
       icon: <Users size={18} />,
-      roles: ['admin', 'super_admin', 'bd', 'agency'],
+      roles: ['admin', 'official', 'super_admin', 'bd', 'agency'],
       children: [
-        { label: 'Add Host', path: '/hosts/add', icon: <UserPlus size={15} /> },
+        { label: 'Add Host', path: '/hosts/add', icon: <UserPlus size={15} />, roles: ['admin', 'official', 'bd', 'agency'] },
         { label: 'My Hosts', path: '/hosts/view', icon: <UserCheck size={15} /> },
       ],
     },
     {
       label: 'Live Tracking',
       icon: <Activity size={18} />,
-      roles: ['admin', 'super_admin', 'bd', 'agency'],
+      roles: ['admin', 'official', 'super_admin', 'bd', 'agency'],
       children: [
         { label: 'Live Now', path: '/live/now', icon: <Radio size={15} /> },
         { label: 'Live Data & Beans', path: '/live/data', icon: <Activity size={15} /> },
@@ -116,37 +123,31 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
       label: 'Withdrawals',
       path: '/withdrawals',
       icon: <Wallet size={18} />,
-      roles: ['admin', 'super_admin', 'bd', 'agency'],
+      roles: ['admin', 'official', 'bd', 'agency'],
     },
     {
       label: 'Transactions',
       path: '/transactions',
       icon: <ArrowLeftRight size={18} />,
-      roles: ['admin', 'super_admin', 'agency'],
+      roles: ['admin', 'official', 'agency'],
     },
     {
       label: 'Monitor Desk',
       path: '/monitor',
       icon: <Eye size={18} />,
-      roles: ['admin', 'super_admin', 'monitor'],
+      roles: ['admin', 'official', 'monitor'],
     },
     {
       label: 'CS Help Desk',
       path: '/cs-support',
       icon: <Headphones size={18} />,
-      roles: ['admin', 'super_admin', 'cs'],
+      roles: ['admin', 'official', 'cs'],
     },
     {
       label: 'Monitor & CS Staff',
       path: '/staff/monitor-cs',
       icon: <ShieldAlert size={18} />,
-      roles: ['admin', 'super_admin'],
-    },
-    {
-      label: 'Super Admins',
-      path: '/super-admins',
-      icon: <Shield size={18} />,
-      roles: ['admin'],
+      roles: ['admin', 'official'],
     },
   ];
 
@@ -312,8 +313,10 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
             <div style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }}>
               {user.role === 'admin'
                 ? 'Full partner hierarchy tracking'
+                : user.role === 'official'
+                ? 'Super Admins, Badys, Agencies, Staff & Desk'
                 : user.role === 'super_admin'
-                ? 'Your Badys, Agencies & Hosts'
+                ? 'Add & track Badys, Agencies & Hosts'
                 : user.role === 'bd'
                 ? 'Your added Agencies & Hosts'
                 : user.role === 'monitor'

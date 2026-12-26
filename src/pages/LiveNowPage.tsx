@@ -2,8 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Lock, Mic, RefreshCw, Unlock, Video } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export const LiveNowPage: React.FC = () => {
+  const { user } = useAuth();
+  const canEditSeatLock = user?.role !== 'super_admin';
   const [tab, setTab] = useState<'video' | 'audio'>('video');
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -141,13 +144,23 @@ export const LiveNowPage: React.FC = () => {
                     <td><span className="badge badge-green">Live</span></td>
                     {tab === 'audio' && (
                       <td>
-                        <button className="btn btn-outline btn-sm" onClick={() => openSeatLock(item)}>
-                          {item.seatLock?.lockAll || item.seatLock?.lockedSeats?.length > 0 ? (
-                            <><Lock size={13} /> Locked ({item.seatLock.lockAll ? 'All' : item.seatLock.lockedSeats.length})</>
-                          ) : (
-                            <><Unlock size={13} /> Sit Lock</>
-                          )}
-                        </button>
+                        {canEditSeatLock ? (
+                          <button className="btn btn-outline btn-sm" onClick={() => openSeatLock(item)}>
+                            {item.seatLock?.lockAll || item.seatLock?.lockedSeats?.length > 0 ? (
+                              <><Lock size={13} /> Locked ({item.seatLock.lockAll ? 'All' : item.seatLock.lockedSeats.length})</>
+                            ) : (
+                              <><Unlock size={13} /> Sit Lock</>
+                            )}
+                          </button>
+                        ) : (
+                          <span className="badge badge-indigo">
+                            {item.seatLock?.lockAll
+                              ? 'All Seats Locked'
+                              : item.seatLock?.lockedSeats?.length > 0
+                              ? `${item.seatLock.lockedSeats.length} Locked`
+                              : 'All Open'}
+                          </span>
+                        )}
                       </td>
                     )}
                   </tr>

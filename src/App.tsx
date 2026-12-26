@@ -49,27 +49,27 @@ export function App() {
 
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
 
-          <Route path="/bady/add" element={<ProtectedRoute roles={['admin', 'super_admin']}><BadyPage mode="add" /></ProtectedRoute>} />
-          <Route path="/bady/view" element={<ProtectedRoute roles={['admin', 'super_admin']}><BadyPage mode="view" /></ProtectedRoute>} />
+          <Route path="/bady/add" element={<ProtectedRoute roles={['admin', 'official', 'super_admin']}><BadyPage mode="add" /></ProtectedRoute>} />
+          <Route path="/bady/view" element={<ProtectedRoute roles={['admin', 'official', 'super_admin']}><BadyPage mode="view" /></ProtectedRoute>} />
 
-          <Route path="/agencies/add" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd']}><AgenciesPage mode="add" /></ProtectedRoute>} />
-          <Route path="/agencies/view" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd']}><AgenciesPage mode="view" /></ProtectedRoute>} />
+          <Route path="/agencies/add" element={<ProtectedRoute roles={['admin', 'official', 'super_admin', 'bd']}><AgenciesPage mode="add" /></ProtectedRoute>} />
+          <Route path="/agencies/view" element={<ProtectedRoute roles={['admin', 'official', 'super_admin', 'bd']}><AgenciesPage mode="view" /></ProtectedRoute>} />
 
-          <Route path="/hosts/add" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><HostsPage mode="add" /></ProtectedRoute>} />
-          <Route path="/hosts/view" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><HostsPage mode="view" /></ProtectedRoute>} />
+          <Route path="/hosts/add" element={<ProtectedRoute roles={['admin', 'official', 'bd', 'agency']}><HostsPage mode="add" /></ProtectedRoute>} />
+          <Route path="/hosts/view" element={<ProtectedRoute roles={['admin', 'official', 'super_admin', 'bd', 'agency']}><HostsPage mode="view" /></ProtectedRoute>} />
 
-          <Route path="/live/now" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><LiveNowPage /></ProtectedRoute>} />
-          <Route path="/live/data" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><AllLiveDataPage dataType="all" title="Live Data & Beans" /></ProtectedRoute>} />
-          <Route path="/reports/monthly" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency']}><MonthlyReportsPage /></ProtectedRoute>} />
+          <Route path="/live/now" element={<ProtectedRoute roles={['admin', 'official', 'super_admin', 'bd', 'agency']}><LiveNowPage /></ProtectedRoute>} />
+          <Route path="/live/data" element={<ProtectedRoute roles={['admin', 'official', 'super_admin', 'bd', 'agency']}><AllLiveDataPage dataType="all" title="Live Data & Beans" /></ProtectedRoute>} />
+          <Route path="/reports/monthly" element={<ProtectedRoute roles={['admin', 'official', 'super_admin', 'bd', 'agency']}><MonthlyReportsPage /></ProtectedRoute>} />
 
-          <Route path="/withdrawals" element={<ProtectedRoute roles={['admin', 'super_admin', 'bd', 'agency', 'cs']}><WithdrawalsPage /></ProtectedRoute>} />
-          <Route path="/transactions" element={<ProtectedRoute roles={['admin', 'super_admin', 'agency']}><TransactionsPage /></ProtectedRoute>} />
+          <Route path="/withdrawals" element={<ProtectedRoute roles={['admin', 'official', 'bd', 'agency', 'cs']}><WithdrawalsPage /></ProtectedRoute>} />
+          <Route path="/transactions" element={<ProtectedRoute roles={['admin', 'official', 'agency']}><TransactionsPage /></ProtectedRoute>} />
 
-          <Route path="/monitor" element={<ProtectedRoute roles={['admin', 'super_admin', 'monitor']}><MonitorPage /></ProtectedRoute>} />
-          <Route path="/cs-support" element={<ProtectedRoute roles={['admin', 'super_admin', 'cs']}><CsSupportPage /></ProtectedRoute>} />
-          <Route path="/staff/monitor-cs" element={<ProtectedRoute roles={['admin', 'super_admin']}><StaffPage /></ProtectedRoute>} />
+          <Route path="/monitor" element={<ProtectedRoute roles={['admin', 'official', 'monitor']}><MonitorPage /></ProtectedRoute>} />
+          <Route path="/cs-support" element={<ProtectedRoute roles={['admin', 'official', 'cs']}><CsSupportPage /></ProtectedRoute>} />
+          <Route path="/staff/monitor-cs" element={<ProtectedRoute roles={['admin', 'official']}><StaffPage /></ProtectedRoute>} />
 
-          <Route path="/super-admins" element={<ProtectedRoute roles={['admin']}><SuperAdminsPage /></ProtectedRoute>} />
+          <Route path="/super-admins" element={<ProtectedRoute roles={['admin', 'official']}><SuperAdminsPage /></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

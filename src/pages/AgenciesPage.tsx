@@ -56,7 +56,7 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
   useEffect(() => {
     if (mode === 'view') {
       loadAgencies();
-    } else if (user?.role === 'super_admin' || user?.role === 'admin') {
+    } else if (user?.role === 'official' || user?.role === 'super_admin' || user?.role === 'admin') {
       api.get('/badys', { params: { status: 'approved' } }).then((res) => setBadyList(res.data.data || [])).catch(() => {});
     }
   }, [mode]);
@@ -110,11 +110,11 @@ export const AgenciesPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
             Agency Details &amp; Login Credentials
           </div>
           <div className="form-grid">
-            {(user?.role === 'super_admin' || user?.role === 'admin') && (
+            {(user?.role === 'official' || user?.role === 'super_admin' || user?.role === 'admin') && (
               <div className="field-group">
                 <label className="field-label">Assign to Bady (Optional)</label>
                 <select className="select" value={form.badyId} onChange={(e) => setForm({ ...form, badyId: e.target.value })}>
-                  <option value="">-- Direct under Super Admin --</option>
+                  <option value="">-- Direct under {user?.role === 'official' ? 'Official User' : 'Super Admin'} --</option>
                   {badyList.map((b) => (
                     <option key={b.id} value={b.id}>{b.fullName} ({b.phone || b.username})</option>
                   ))}

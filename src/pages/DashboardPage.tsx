@@ -148,31 +148,33 @@ export const DashboardPage: React.FC = () => {
     .sort((a, b) => (Number(b.beans) || 0) - (Number(a.beans) || 0))
     .slice(0, 5);
 
-  const pipelineItems =
-    user?.role === 'admin' || user?.role === 'super_admin'
-      ? [
-          {
-            step: '1',
-            title: 'Hire Bady (BD)',
-            sub: `${stats?.activeBadys ?? 0} Active · ${stats?.pendingBadys ?? 0} Pending approval`,
-            actionLabel: 'Manage',
-            to: '/bady/view',
-          },
-          {
-            step: '2',
-            title: 'Linked Agencies',
-            sub: `${stats?.totalAgencies ?? 0} Agencies under you & your Badys`,
-            actionLabel: 'View',
-            to: '/agencies/view',
-          },
-          {
-            step: '3',
-            title: 'Agency Hosts',
-            sub: `${stats?.approvedHosts ?? 0} Approved · ${stats?.pendingHosts ?? 0} Pending`,
-            actionLabel: 'Track',
-            to: '/hosts/view',
-          },
-        ]
+  const isHierarchyLeader =
+    user?.role === 'admin' || user?.role === 'official' || user?.role === 'super_admin';
+
+  const pipelineItems = isHierarchyLeader
+    ? [
+        {
+          step: '1',
+          title: 'Hire Bady (BD)',
+          sub: `${stats?.activeBadys ?? 0} Active · ${stats?.pendingBadys ?? 0} Pending approval`,
+          actionLabel: 'Manage',
+          to: '/bady/view',
+        },
+        {
+          step: '2',
+          title: 'Linked Agencies',
+          sub: `${stats?.totalAgencies ?? 0} Agencies under you & your Badys`,
+          actionLabel: 'View',
+          to: '/agencies/view',
+        },
+        {
+          step: '3',
+          title: 'Agency Hosts',
+          sub: `${stats?.approvedHosts ?? 0} Approved · ${stats?.pendingHosts ?? 0} Pending`,
+          actionLabel: 'Track',
+          to: '/hosts/view',
+        },
+      ]
       : user?.role === 'bd'
       ? [
           {
@@ -344,7 +346,12 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="hero-actions">
-          {(user?.role === 'admin' || user?.role === 'super_admin') && (
+          {(user?.role === 'admin' || user?.role === 'official') && (
+            <button className="btn btn-glass btn-sm" onClick={() => navigate('/super-admins')}>
+              <ShieldCheck size={14} /> Add Super Admin
+            </button>
+          )}
+          {isHierarchyLeader && (
             <>
               <button className="btn btn-glass btn-sm" onClick={() => navigate('/bady/add')}>
                 <UserPlus size={14} /> Hire Bady
@@ -391,7 +398,7 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {(user?.role === 'admin' || user?.role === 'super_admin') ? (
+        {isHierarchyLeader ? (
           <div className="dash-kpi-card" onClick={() => navigate('/bady/view')}>
             <div className="dash-kpi-top">
               <div>

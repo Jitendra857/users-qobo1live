@@ -74,7 +74,7 @@ export const SuperAdminsPage: React.FC = () => {
       <div className="page-header">
         <div>
           <h1 className="page-title">Super Admins</h1>
-          <p className="page-subtitle">Create Super Admin logins — each Super Admin sees only their own Agencies &amp; Hosts</p>
+          <p className="page-subtitle">Create Super Admin logins — each Super Admin can add &amp; track their own Badys, Agencies &amp; Hosts</p>
         </div>
       </div>
 

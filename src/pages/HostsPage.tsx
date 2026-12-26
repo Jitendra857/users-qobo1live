@@ -325,9 +325,11 @@ export const HostsPage: React.FC<{ mode: 'add' | 'view' }> = ({ mode }) => {
           <h1 className="page-title">My Hosts</h1>
           <p className="page-subtitle">Manage host approvals and track talent across your agencies</p>
         </div>
-        <button className="btn btn-primary" onClick={() => navigate('/hosts/add')}>
-          <Plus size={15} /> Add Host
-        </button>
+        {user?.role !== 'super_admin' && (
+          <button className="btn btn-primary" onClick={() => navigate('/hosts/add')}>
+            <Plus size={15} /> Add Host
+          </button>
+        )}
       </div>
 
       <div className="listing-kpi-strip">
